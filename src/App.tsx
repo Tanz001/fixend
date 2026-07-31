@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import { ProjectDetail} from "@/components/projectdetail";
+import { ProjectDetail } from "@/components/projectdetail";
+import { SmoothScroll } from "@/components/SmoothScroll";
 
 const queryClient = new QueryClient();
 
@@ -15,12 +16,13 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-      <Routes>
-  <Route path="/" element={<Index />} />
-  <Route path="/projects/:slug" element={<ProjectDetail />} />
-  {/* Catch-all route should always come last */}
-  <Route path="*" element={<NotFound />} />
-</Routes>
+        <SmoothScroll>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/projects/:slug" element={<ProjectDetail />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </SmoothScroll>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

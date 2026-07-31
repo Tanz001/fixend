@@ -1,62 +1,60 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Fixend Design System - Dark/Light Theme Support */
+/* Fixend Design System — brand #d2ebfa */
 
 @layer base {
   :root {
-    /* Light theme colors */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --brand: 203 80% 90%; /* #d2ebfa */
+    --background: 203 60% 97%;
+    --foreground: 210 25% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 210 25% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 210 100% 56%; /* Electric blue */
+    --popover-foreground: 210 25% 12%;
+    --primary: 203 68% 42%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 174 100% 50%; /* Neon green */
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --secondary: 203 80% 90%;
+    --secondary-foreground: 210 25% 18%;
+    --muted: 203 55% 93%;
+    --muted-foreground: 210 12% 42%;
+    --accent: 203 72% 78%;
+    --accent-foreground: 210 25% 12%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 210 100% 56%;
-    --radius: 0.5rem;
-    
-    /* Custom Fixend colors */
-    --electric-blue: 210 100% 56%;
-    --neon-green: 174 100% 50%;
-    --vibrant-cyan: 185 100% 50%;
-    --tech-gray: 220 9% 46%;
+    --border: 203 35% 86%;
+    --input: 203 35% 86%;
+    --ring: 203 68% 42%;
+    --radius: 0.85rem;
+
+    --electric-blue: 203 68% 42%;
+    --neon-green: 203 72% 78%;
+    --vibrant-cyan: 195 70% 55%;
+    --tech-gray: 210 12% 42%;
   }
 
   .dark {
-    /* Dark theme colors */
-    --background: 0 0% 0%;
-    --foreground: 210 40% 98%;
-    --card: 0 0% 6.7%;
-    --card-foreground: 210 40% 98%;
-    --popover: 0 0% 6.7%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 100% 56%; /* Electric blue */
-    --primary-foreground: 0 0% 0%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 174 100% 50%; /* Neon green */
-    --accent-foreground: 0 0% 0%;
+    --brand: 203 45% 22%;
+    --background: 210 30% 6%;
+    --foreground: 203 40% 96%;
+    --card: 210 28% 9%;
+    --card-foreground: 203 40% 96%;
+    --popover: 210 28% 9%;
+    --popover-foreground: 203 40% 96%;
+    --primary: 203 80% 68%;
+    --primary-foreground: 210 30% 8%;
+    --secondary: 203 30% 16%;
+    --secondary-foreground: 203 40% 96%;
+    --muted: 210 24% 14%;
+    --muted-foreground: 203 15% 68%;
+    --accent: 203 40% 28%;
+    --accent-foreground: 203 40% 96%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 210 100% 56%;
+    --border: 210 20% 18%;
+    --input: 210 20% 18%;
+    --ring: 203 80% 68%;
   }
 }
 
@@ -64,49 +62,163 @@
   * {
     @apply border-border;
   }
-  
-  body {
-    @apply bg-background text-foreground transition-colors duration-300;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  }
-  
+
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
+    scroll-padding-top: 6.5rem;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Outfit", system-ui, sans-serif;
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  .font-serif {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  }
+
+  ::selection {
+    background: hsl(var(--brand));
+    color: hsl(var(--foreground));
   }
 }
 
 @layer components {
   .tech-gradient {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)) 0%,
+      hsl(203 70% 58%) 50%,
+      hsl(var(--accent)) 100%
+    );
   }
-  
+
+  /* Shared surfaces for consistent section rhythm */
+  .surface-light {
+    background-color: #f4f9fc;
+  }
+
+  .surface-white {
+    background-color: #ffffff;
+  }
+
+  .surface-dark {
+    background-color: #071525;
+    color: #ffffff;
+  }
+
+  .accent-italic {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-style: italic;
+    color: hsl(var(--primary));
+  }
+
+  .surface-dark .accent-italic {
+    color: #9fd0f0;
+  }
+
+  .btn-primary-fixend {
+    @apply rounded-full bg-[#0c3d5c] font-semibold text-white transition hover:bg-[#0a324b];
+  }
+
+  .btn-on-dark {
+    @apply rounded-full bg-[#d2ebfa] font-semibold text-[#071525] transition hover:bg-white;
+  }
+
+  .eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.2em] text-primary;
+  }
+
+  .brand-surface {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, hsl(var(--brand) / 0.9), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 100% 20%, hsl(var(--primary) / 0.08), transparent 50%),
+      radial-gradient(ellipse 40% 35% at 0% 80%, hsl(var(--accent) / 0.25), transparent 45%),
+      #f4f9fc;
+  }
+
+  .section-soft {
+    background: #f4f9fc;
+  }
+
   .hero-animation {
     animation: float 6s ease-in-out infinite;
   }
-  
+
   .glow-effect {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
+    box-shadow: 0 12px 40px hsl(var(--primary) / 0.22);
   }
-  
+
   .card-hover {
-    transition: all 0.3s ease;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s ease,
+      border-color 0.3s ease;
   }
-  
+
   .card-hover:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px hsl(var(--foreground) / 0.1);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px hsl(var(--primary) / 0.1);
+  }
+
+  .logo-mark {
+    transition: filter 0.3s ease, opacity 0.3s ease;
+  }
+
+  .dark .logo-mark-invert {
+    filter: invert(1) brightness(1.05);
+  }
+
+  .smooth-nav {
+    transition: color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
   }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(30px);
+    transform: translateY(28px);
   }
   to {
     opacity: 1;
@@ -114,6 +226,22 @@
   }
 }
 
+@keyframes softPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
 .animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out;
+  animation: fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-soft-pulse {
+  animation: softPulse 8s ease-in-out infinite;
 }

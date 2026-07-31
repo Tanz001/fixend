@@ -1,48 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
-import Autoplay from "embla-carousel-autoplay";
-import { Card, CardContent } from "@/components/ui/card";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from "@/components/ui/carousel";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef } from "react";
+import { Star, Quote, BadgeCheck } from "lucide-react";
+import gsap from "gsap";
 
 const testimonials = [
   {
     name: "Antonis Karaztsaz",
-    role: "Greece",
+    role: "Client · Greece",
     content:
-      "The developer has been working with us for the past 12 months so I can provide an objective recommendation for him. He is a talented developer commanding a strong degree of professionalism. He has been diligently working on executing successfully the tasks he was assigned while putting his developing creativity to work towards solving any problems that have come up. I highly recommend him as your next partner for App development needs.",
-    rating: 5,
-    date: "1 year ago",
+      "Talented, professional, and creative under pressure. He executed assigned tasks diligently and solved problems with real craft. Highly recommend for app development.",
   },
   {
     name: "Steve Glukh",
-    role: "United States",
+    role: "Client · United States",
     content:
-      "Pleasure to work with. Professional communication and prompt responses, as well as great work. Will continue to work with on existing and new projects, as I believe he is honest and hardworking to deliver the project as expected.",
-    rating: 5,
-    date: "2 years ago",
+      "Pleasure to work with. Professional communication, prompt responses, and great work. Honest and hardworking — we'll keep collaborating on new projects.",
   },
   {
     name: "Connective Mind",
-    role: "United States",
+    role: "Client · United States",
     content:
-      "The developer was diligent and understood our project quickly. He was always attentive to communication and rapidly corrected what was requested. I highly recommend him.",
-    rating: 5,
-    date: "2 years ago",
+      "Diligent and quick to understand the project. Always attentive to communication and rapidly corrected what was requested. Highly recommended.",
   },
   {
     name: "Gluedme",
-    role: "United States",
+    role: "Client · United States",
     content:
-      "Very helpful with the process and faster than expected delivery. Communication was above expectations. Revisions were completed quickly. Overall a great experience from start to finish.",
-    rating: 5,
-    date: "2 years ago",
+      "Very helpful process and faster than expected delivery. Communication was above expectations. Revisions were quick. Great experience start to finish.",
   },
 ];
 
@@ -51,158 +34,129 @@ function getInitials(name: string) {
     .split(" ")
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
+    .map((p) => p[0]?.toUpperCase())
     .join("");
 }
 
-export function Testimonials() {
-  const [api, setApi] = useState<CarouselApi>();
-  const [current, setCurrent] = useState(0);
-  const [count, setCount] = useState(0);
-  const autoplay = useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+function TestimonialCard({
+  item,
+}: {
+  item: (typeof testimonials)[number];
+}) {
+  return (
+    <article className="w-[320px] shrink-0 rounded-2xl bg-white p-6 text-left shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)] sm:w-[360px]">
+      <div className="mb-4 flex items-start justify-between">
+        <div className="flex gap-0.5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+          ))}
+        </div>
+        <Quote className="h-6 w-6 text-[#3a8fbf]/70" />
+      </div>
+      <p className="mb-6 text-sm leading-relaxed text-slate-700">&ldquo;{item.content}&rdquo;</p>
+      <div className="flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d2ebfa] text-xs font-bold text-[#0c3d5c]">
+          {getInitials(item.name)}
+        </div>
+        <div>
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm font-semibold text-slate-900">{item.name}</p>
+            <BadgeCheck className="h-4 w-4 text-[#3a8fbf]" />
+          </div>
+          <p className="text-xs text-slate-500">{item.role}</p>
+        </div>
+      </div>
+    </article>
   );
+}
+
+export function Testimonials() {
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!api) return;
+    const row1 = row1Ref.current;
+    const row2 = row2Ref.current;
+    if (!row1 || !row2) return;
 
-    const sync = () => {
-      setCount(api.scrollSnapList().length);
-      setCurrent(api.selectedScrollSnap());
+    const tween1 = gsap.to(row1, {
+      xPercent: -50,
+      duration: 40,
+      ease: "none",
+      repeat: -1,
+    });
+
+    const tween2 = gsap.fromTo(
+      row2,
+      { xPercent: -50 },
+      {
+        xPercent: 0,
+        duration: 45,
+        ease: "none",
+        repeat: -1,
+      }
+    );
+
+    const pause = () => {
+      tween1.pause();
+      tween2.pause();
+    };
+    const play = () => {
+      tween1.play();
+      tween2.play();
     };
 
-    sync();
-    api.on("select", sync);
-    api.on("reInit", sync);
+    row1.parentElement?.addEventListener("mouseenter", pause);
+    row1.parentElement?.addEventListener("mouseleave", play);
 
     return () => {
-      api.off("select", sync);
-      api.off("reInit", sync);
+      tween1.kill();
+      tween2.kill();
+      row1.parentElement?.removeEventListener("mouseenter", pause);
+      row1.parentElement?.removeEventListener("mouseleave", play);
     };
-  }, [api]);
+  }, []);
 
-  const scrollTo = useCallback(
-    (index: number) => api?.scrollTo(index),
-    [api]
-  );
+  const loop = [...testimonials, ...testimonials];
 
   return (
-    <section id="testimonials" className="py-20 bg-muted/30 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16 animate-fade-in-up">
-            <h2 className="text-3xl md:text-5xl font-bold mb-6">
-              Client{" "}
-              <span className="tech-gradient bg-clip-text text-transparent">
-                Testimonials
-              </span>
-            </h2>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Don't just take our word for it. Hear from the leaders who have
-              transformed their businesses with our innovative technology
-              solutions.
-            </p>
-          </div>
+    <section
+      id="testimonials"
+      className="surface-dark relative overflow-hidden py-24 md:py-28"
+    >
+      <div
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px)",
+          backgroundSize: "72px 100%",
+        }}
+      />
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#d2ebfa]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-[#7ec8ea]/15 blur-3xl" />
 
-          <Carousel
-            setApi={setApi}
-            opts={{
-              align: "start",
-              loop: true,
-            }}
-            plugins={[autoplay.current]}
-            className="relative"
-            onMouseEnter={() => autoplay.current.stop()}
-            onMouseLeave={() => autoplay.current.play()}
-          >
-            <CarouselContent className="-ml-4 md:-ml-6">
-              {testimonials.map((testimonial) => (
-                <CarouselItem
-                  key={testimonial.name}
-                  className="pl-4 md:pl-6 basis-full md:basis-1/2"
-                >
-                  <Card className="h-full border-border/50 bg-card/50 backdrop-blur-sm transition-shadow duration-300 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
-                    <CardContent className="flex h-full min-h-[320px] flex-col p-6 sm:p-8">
-                      <div className="mb-6 flex items-start justify-between gap-4">
-                        <div className="flex items-center gap-4">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full tech-gradient text-sm font-bold text-white shadow-md shadow-primary/20">
-                            {getInitials(testimonial.name)}
-                          </div>
-                          <div>
-                            <h4 className="text-lg font-bold leading-tight">
-                              {testimonial.name}
-                            </h4>
-                            <p className="text-sm font-semibold text-primary">
-                              {testimonial.role}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              {testimonial.date}
-                            </p>
-                          </div>
-                        </div>
-                        <Quote className="h-8 w-8 shrink-0 text-primary/25" />
-                      </div>
+      <div className="relative z-10 mx-auto mb-12 max-w-4xl px-4 text-center sm:px-6">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#b7e0f5]">
+          Rated 5/5 by clients
+        </p>
+        <h2 className="text-3xl font-bold tracking-tight md:text-5xl">
+          Words of praise from clients
+        </h2>
+        <p className="mt-2 font-serif text-2xl italic text-[#9fd0f0] md:text-3xl">
+          about working with us
+        </p>
+      </div>
 
-                      <div className="mb-4 flex gap-1">
-                        {Array.from({ length: testimonial.rating }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className="h-4 w-4 fill-yellow-400 text-yellow-400"
-                          />
-                        ))}
-                      </div>
-
-                      <p className="flex-1 text-foreground/90 leading-relaxed">
-                        &ldquo;{testimonial.content}&rdquo;
-                      </p>
-                    </CardContent>
-                  </Card>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-
-            <div className="mt-8 flex items-center justify-center gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="h-10 w-10 rounded-full border-border/60 bg-background/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-                onClick={() => api?.scrollPrev()}
-                aria-label="Previous testimonial"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </Button>
-
-              <div className="flex items-center gap-2">
-                {Array.from({ length: count }).map((_, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() => scrollTo(index)}
-                    aria-label={`Go to testimonial ${index + 1}`}
-                    aria-current={current === index}
-                    className={cn(
-                      "h-2.5 rounded-full transition-all duration-300",
-                      current === index
-                        ? "w-8 tech-gradient"
-                        : "w-2.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                    )}
-                  />
-                ))}
-              </div>
-
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="h-10 w-10 rounded-full border-border/60 bg-background/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-                onClick={() => api?.scrollNext()}
-                aria-label="Next testimonial"
-              >
-                <ChevronRight className="h-5 w-5" />
-              </Button>
-            </div>
-          </Carousel>
+      <div className="relative z-10 space-y-5 overflow-hidden">
+        <div ref={row1Ref} className="flex w-max gap-5 px-4">
+          {loop.map((item, i) => (
+            <TestimonialCard key={`a-${item.name}-${i}`} item={item} />
+          ))}
+        </div>
+        <div ref={row2Ref} className="flex w-max gap-5 px-4">
+          {[...loop].reverse().map((item, i) => (
+            <TestimonialCard key={`b-${item.name}-${i}`} item={item} />
+          ))}
         </div>
       </div>
     </section>
