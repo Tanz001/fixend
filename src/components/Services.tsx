@@ -95,8 +95,8 @@ export function Services() {
       className="relative overflow-hidden surface-light py-20 dark:bg-background md:flex md:h-screen md:flex-col md:py-0"
     >
       <div className="pointer-events-none absolute inset-0 opacity-40">
-        <div className="absolute -left-20 top-20 h-64 w-64 rounded-full bg-[#d2ebfa] blur-3xl" />
-        <div className="absolute bottom-10 right-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl" />
+        <div className="absolute -left-20 top-20 h-64 w-64 rounded-full bg-[#CFFAFE] blur-3xl" />
+        <div className="absolute bottom-10 right-10 h-72 w-72 rounded-full bg-[#0891B2]/10 blur-3xl" />
       </div>
 
       {/* Header stays in normal flow so cards never cover it */}
@@ -127,10 +127,10 @@ export function Services() {
           {services.map((service) => (
             <article
               key={service.num}
-              className="relative flex w-[85vw] max-w-[340px] shrink-0 flex-col rounded-3xl border border-[#d2ebfa]/80 bg-white p-7 shadow-[0_20px_50px_-28px_rgba(15,55,90,0.35)] dark:border-border dark:bg-card sm:w-[320px]"
+              className="premium-card relative flex w-[85vw] max-w-[340px] shrink-0 flex-col p-7 dark:border-border dark:bg-card sm:w-[320px]"
             >
               <div className="mb-8 flex items-start justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#d2ebfa] text-primary">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CFFAFE] text-[#0E7490]">
                   <service.icon className="h-5 w-5" />
                 </div>
                 <div className="flex items-center gap-2">
@@ -151,7 +151,7 @@ export function Services() {
               <ul className="mb-8 space-y-2.5">
                 {service.points.map((point) => (
                   <li key={point} className="flex items-center gap-2.5 text-sm">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d2ebfa] text-primary">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#CFFAFE] text-[#0E7490]">
                       <Check className="h-3 w-3" />
                     </span>
                     {point}

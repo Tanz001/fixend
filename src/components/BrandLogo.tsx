@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 type BrandLogoProps = {
-  /** Transparent logo for nav/footer; full branded logo for hero/marketing */
+  /** Color logo for nav/footer; full branded logo for hero/marketing */
   variant?: "mark" | "full";
   className?: string;
   imgClassName?: string;
@@ -14,8 +14,7 @@ export function BrandLogo({
   imgClassName,
   priority = false,
 }: BrandLogoProps) {
-  const src = variant === "full" ? "/logo.jpeg" : "/logo_bg.png";
-  const invertInDark = variant === "mark";
+  const src = variant === "full" ? "/logo.jpeg" : "/color_logo.png";
 
   return (
     <div className={cn("inline-flex items-center", className)}>
@@ -29,7 +28,6 @@ export function BrandLogo({
         className={cn(
           "h-auto w-auto object-contain select-none",
           "logo-mark",
-          invertInDark && "logo-mark-invert",
           imgClassName
         )}
       />

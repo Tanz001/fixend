@@ -31,7 +31,7 @@ export function SectionHeading({
       <p
         className={cn(
           "mb-3 text-sm font-semibold uppercase tracking-[0.2em]",
-          dark ? "text-[#9fd0f0]" : "text-primary"
+          dark ? "text-[#A5F3FC]" : "text-primary"
         )}
       >
         {eyebrow}

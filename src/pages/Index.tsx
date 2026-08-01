@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
+import { TrustedBy } from "@/components/TrustedBy";
 import { About } from "@/components/About";
 import { WhyFixend } from "@/components/WhyFixend";
 import { Problem } from "@/components/Problem";
@@ -16,6 +17,7 @@ const Index = () => {
       <Header />
       <main>
         <Hero />
+        <TrustedBy />
         <About />
         <WhyFixend />
         <Problem />

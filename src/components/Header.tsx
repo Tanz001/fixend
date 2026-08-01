@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./ThemeToggle";
-import { BrandLogo } from "./BrandLogo";
+import { cn } from "@/lib/utils";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const navItems = [
     { label: "Home", href: "#home" },
@@ -16,95 +20,139 @@ export function Header() {
     { label: "Contact", href: "#contact" },
   ];
 
-  const handleNavClick = (href: string) => {
-    setIsMenuOpen(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const scrollToHash = (href: string) => {
     const element = document.querySelector(href) as HTMLElement | null;
-    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
+    const lenis = (
+      window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
+    ).__lenis;
     if (element && lenis) {
-      lenis.scrollTo(element, { offset: -80 });
+      lenis.scrollTo(element, { offset: -72 });
     } else {
       element?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
+  const handleNavClick = (href: string) => {
+    setIsMenuOpen(false);
+    if (location.pathname !== "/") {
+      navigate(`/${href}`);
+      return;
+    }
+    scrollToHash(href);
+  };
+
+  useEffect(() => {
+    if (location.pathname !== "/" || !location.hash) return;
+    const id = location.hash;
+    const t = window.setTimeout(() => scrollToHash(id), 80);
+    return () => window.clearTimeout(t);
+  }, [location.pathname, location.hash]);
+
   return (
-    <header className="fixed top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-2xl">
-      <nav className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between gap-4 md:h-24">
+    <header
+      className={cn(
+        "fixed top-0 z-50 w-full transition-all duration-300",
+        scrolled || isMenuOpen
+          ? "border-b border-border bg-background/95 shadow-[0_8px_30px_-18px_rgba(17,24,39,0.25)] backdrop-blur-xl dark:shadow-[0_8px_30px_-18px_rgba(0,0,0,0.55)]"
+          : "border-b border-transparent bg-transparent"
+      )}
+    >
+      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <button
+          type="button"
+          onClick={() => handleNavClick("#home")}
+          className="flex flex-shrink-0 items-center gap-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Fixend home"
+        >
+          <span className="flex h-9 w-9 shrink-0 overflow-hidden rounded-lg shadow-[0_1px_2px_rgba(17,24,39,0.08)] sm:h-10 sm:w-10 sm:rounded-[10px]">
+            <img
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              decoding="async"
+              loading="eager"
+              className="h-full w-full object-cover"
+            />
+          </span>
+          <span className="text-[1.15rem] font-semibold tracking-tight text-foreground sm:text-[1.25rem]">
+            Fixend
+          </span>
+        </button>
+
+        <div className="hidden items-center gap-7 lg:flex">
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => handleNavClick(item.href)}
+              className="group relative text-[13px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {item.label}
+              <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => handleNavClick("#home")}
-            className="flex-shrink-0 rounded-xl outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Fixend home"
+            onClick={() => handleNavClick("#contact")}
+            className="hidden text-[13px] font-medium text-muted-foreground transition-colors hover:text-primary md:inline-flex"
           >
-            <BrandLogo
-              variant="mark"
-              priority
-              imgClassName="h-12 w-auto max-w-[200px] sm:h-14 sm:max-w-[240px] md:h-16 md:max-w-[280px]"
-            />
+            Book a call
           </button>
+          <Button
+            size="sm"
+            onClick={() => handleNavClick("#contact")}
+            className="hidden btn-primary-fixend h-10 px-4 text-[13px] sm:inline-flex"
+          >
+            Start a Project
+            <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
+          </Button>
+          <ThemeToggle />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="h-10 w-10 lg:hidden"
+            aria-expanded={isMenuOpen}
+            aria-label="Toggle menu"
+          >
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
+        </div>
+      </nav>
 
-          <div className="hidden items-center gap-1 lg:flex">
+      {isMenuOpen && (
+        <div className="border-t border-border bg-background lg:hidden">
+          <div className="space-y-1 px-4 py-4">
             {navItems.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={() => handleNavClick(item.href)}
-                className="smooth-nav rounded-full px-3.5 py-2 text-sm font-medium text-foreground/75 hover:bg-secondary hover:text-foreground"
+                className="block w-full rounded-xl px-4 py-3 text-left text-base font-medium text-foreground hover:bg-secondary"
               >
                 {item.label}
               </button>
             ))}
-          </div>
-
-          <div className="flex items-center gap-2">
             <Button
-              size="sm"
               onClick={() => handleNavClick("#contact")}
-              className="hidden tech-gradient rounded-full px-5 text-white shadow-sm hover:opacity-95 sm:inline-flex"
+              className="btn-primary-fixend mt-2 w-full"
             >
-              Start Project
-              <ArrowUpRight className="ml-1 h-4 w-4" />
+              Start a Project
             </Button>
-            <ThemeToggle />
-            <div className="lg:hidden">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="h-10 w-10"
-                aria-expanded={isMenuOpen}
-                aria-label="Toggle menu"
-              >
-                {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </Button>
-            </div>
           </div>
         </div>
-
-        {isMenuOpen && (
-          <div className="fixed left-0 top-20 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur-xl md:top-24 lg:hidden">
-            <div className="space-y-1 px-4 py-4">
-              {navItems.map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => handleNavClick(item.href)}
-                  className="smooth-nav block w-full rounded-xl px-4 py-3 text-left text-base font-medium hover:bg-secondary hover:text-primary"
-                >
-                  {item.label}
-                </button>
-              ))}
-              <Button
-                onClick={() => handleNavClick("#contact")}
-                className="mt-2 w-full tech-gradient rounded-full text-white"
-              >
-                Start Project
-              </Button>
-            </div>
-          </div>
-        )}
-      </nav>
+      )}
     </header>
   );
 }

@@ -63,7 +63,7 @@ export function Contact() {
               <img
                 src={sikander}
                 alt="Sikander Qaiser"
-                className="h-16 w-16 rounded-2xl object-cover shadow-sm ring-1 ring-[#d2ebfa]"
+                className="h-16 w-16 rounded-2xl object-cover shadow-sm ring-1 ring-[#CFFAFE]"
               />
               <div>
                 <p className="text-lg font-semibold tracking-tight">Sikander Qaiser</p>
@@ -83,7 +83,7 @@ export function Contact() {
             <ul className="space-y-3">
               {["Free strategy call", "Clear proposal and timeline"].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-sm md:text-base">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#d2ebfa] text-primary">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#CFFAFE] text-[#0E7490]">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                   {item}
@@ -93,7 +93,7 @@ export function Contact() {
           </div>
 
           {/* Right — inquiry form card */}
-          <div className="rounded-[1.75rem] border border-white/80 bg-white p-6 shadow-[0_24px_60px_-32px_rgba(15,55,90,0.35)] dark:border-border dark:bg-card sm:p-8">
+          <div className="premium-card p-6 dark:border-border dark:bg-card sm:p-8">
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label htmlFor="name" className="mb-2 block text-sm font-semibold">
@@ -105,7 +105,7 @@ export function Contact() {
                   name="name"
                   required
                   placeholder="Jane Cooper"
-                  className="h-12 rounded-xl border-[#d7e8f2] bg-[#f8fbfd]"
+                  className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
                 />
                 <ValidationError prefix="Name" field="name" errors={state.errors} />
               </div>
@@ -120,7 +120,7 @@ export function Contact() {
                     type="text"
                     name="company"
                     placeholder="Your company"
-                    className="h-12 rounded-xl border-[#d7e8f2] bg-[#f8fbfd]"
+                    className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
                   />
                 </div>
                 <div>
@@ -133,7 +133,7 @@ export function Contact() {
                     name="email"
                     required
                     placeholder="jane@company.com"
-                    className="h-12 rounded-xl border-[#d7e8f2] bg-[#f8fbfd]"
+                    className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
                   />
                   <ValidationError prefix="Email" field="email" errors={state.errors} />
                 </div>
@@ -148,7 +148,7 @@ export function Contact() {
                     id="service"
                     name="service"
                     required
-                    className="flex h-12 w-full rounded-xl border border-[#d7e8f2] bg-[#f8fbfd] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex h-12 w-full rounded-xl border border-black/10 bg-[#FAFAFA] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="">Select your service</option>
                     <option value="app-development">App Development</option>
@@ -165,7 +165,7 @@ export function Contact() {
                   <select
                     id="budget"
                     name="budget"
-                    className="flex h-12 w-full rounded-xl border border-[#d7e8f2] bg-[#f8fbfd] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex h-12 w-full rounded-xl border border-black/10 bg-[#FAFAFA] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <option value="">Select your range</option>
                     <option value="under-2k">Under $2,000</option>
@@ -186,7 +186,7 @@ export function Contact() {
                   required
                   rows={5}
                   placeholder="Tell us about your goals, timeline, and anything we should know..."
-                  className="resize-none rounded-xl border-[#d7e8f2] bg-[#f8fbfd]"
+                  className="resize-none rounded-xl border-black/10 bg-[#FAFAFA]"
                 />
                 <ValidationError prefix="Message" field="message" errors={state.errors} />
               </div>

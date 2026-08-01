@@ -3,27 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { projects } from "./projectsdata";
+import { getProjectCover, projects } from "./projectsdata";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const highlights = [
-  [
-    { title: "Discovery", text: "Clear problem framing" },
-    { title: "Build", text: "Ship-ready features" },
-    { title: "Launch", text: "Polished release" },
-  ],
-  [
-    { title: "Bookings", text: "Smooth appointment flow" },
-    { title: "Payments", text: "Secure checkout" },
-    { title: "Trust", text: "Reviews that convert" },
-  ],
-  [
-    { title: "Care", text: "Patient-first UX" },
-    { title: "Realtime", text: "Chat & video ready" },
-    { title: "Scale", text: "Cloud-backed stack" },
-  ],
-];
 
 export function Projects() {
   const navigate = useNavigate();
@@ -104,11 +86,11 @@ export function Projects() {
                 className="case-card absolute inset-x-4 top-6 bottom-6 sm:inset-x-6 lg:inset-x-8"
                 style={{ zIndex: index + 1 }}
               >
-                <article className="h-full overflow-hidden rounded-[1.75rem] border border-[#c5e4f5] bg-[#071525] shadow-[0_28px_70px_-30px_rgba(7,21,37,0.55)] will-change-transform dark:border-border">
+                <article className="h-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#111827] shadow-[0_28px_70px_-30px_rgba(17,24,39,0.55)] will-change-transform dark:border-border">
                   <div className="grid h-full lg:grid-cols-2">
                     <div className="flex flex-col justify-between overflow-y-auto p-7 text-white md:p-10">
                       <div>
-                        <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-[#9ec9e8]">
+                        <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-[#67E8F9]">
                           <span className="font-semibold tracking-wide">
                             CASE {String(index + 1).padStart(2, "0")} of{" "}
                             {String(projects.length).padStart(2, "0")}
@@ -118,9 +100,9 @@ export function Projects() {
                         </div>
 
                         <h3 className="mb-4 text-2xl font-bold leading-tight tracking-tight md:text-4xl">
-                          A modern experience for{" "}
-                          <span className="font-serif italic text-[#9fd0f0]">
-                            {project.title.toLowerCase()}
+                          {project.title}
+                          <span className="mt-2 block text-lg font-normal text-white/70 md:text-xl">
+                            {project.tagline}
                           </span>
                         </h3>
 
@@ -129,9 +111,9 @@ export function Projects() {
                         </p>
 
                         <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
-                          {(highlights[index] || highlights[0]).map((item) => (
+                          {project.highlights.map((item) => (
                             <div key={item.title}>
-                              <p className="text-sm font-semibold text-[#9fd0f0]">{item.title}</p>
+                              <p className="text-sm font-semibold text-[#A5F3FC]">{item.title}</p>
                               <p className="mt-1 text-xs text-white/55">{item.text}</p>
                             </div>
                           ))}
@@ -150,7 +132,7 @@ export function Projects() {
                         <button
                           type="button"
                           onClick={() => navigate(`/projects/${project.slug}`)}
-                          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#d2ebfa] px-5 text-sm font-semibold text-[#071525] transition hover:bg-white"
+                          className="btn-on-dark inline-flex h-11 shrink-0 items-center gap-2 px-5 text-sm"
                         >
                           View case
                           <ArrowUpRight className="h-4 w-4" />
@@ -158,7 +140,7 @@ export function Projects() {
                       </div>
                     </div>
 
-                    <div className="relative flex min-h-[240px] items-center justify-center overflow-hidden bg-gradient-to-br from-[#d2ebfa] via-[#e8f5fc] to-[#b8daf0] p-6 md:min-h-0 md:p-10">
+                    <div className="relative flex min-h-[240px] items-center justify-center overflow-hidden bg-gradient-to-br from-[#CFFAFE] via-[#E0F7FA] to-[#A5F3FC] p-6 md:min-h-0 md:p-10">
                       <div
                         className="absolute inset-0 opacity-30"
                         style={{
@@ -168,9 +150,9 @@ export function Projects() {
                       />
                       <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-3 shadow-2xl backdrop-blur-sm">
                         <img
-                          src={project.images[0]}
+                          src={getProjectCover(project.images).src}
                           alt={project.title}
-                          className="aspect-[4/3] w-full rounded-xl object-cover"
+                          className="aspect-[4/3] w-full rounded-xl object-cover object-top"
                         />
                       </div>
                     </div>

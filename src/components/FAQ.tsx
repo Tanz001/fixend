@@ -71,7 +71,7 @@ export function FAQ() {
                 <AccordionItem
                   key={item.q}
                   value={`faq-${index}`}
-                  className="rounded-2xl border border-[#d2ebfa]/80 bg-white px-5 shadow-sm dark:border-border dark:bg-card data-[state=open]:border-primary/30"
+                  className="premium-card px-5 dark:border-border dark:bg-card data-[state=open]:border-primary/30"
                 >
                   <AccordionTrigger className="py-5 text-left text-base font-semibold hover:no-underline">
                     {item.q}

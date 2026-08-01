@@ -51,17 +51,17 @@ function TestimonialCard({
             <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
           ))}
         </div>
-        <Quote className="h-6 w-6 text-[#3a8fbf]/70" />
+        <Quote className="h-6 w-6 text-[#0891B2]/70" />
       </div>
       <p className="mb-6 text-sm leading-relaxed text-slate-700">&ldquo;{item.content}&rdquo;</p>
       <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d2ebfa] text-xs font-bold text-[#0c3d5c]">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFFAFE] text-xs font-bold text-[#0E7490]">
           {getInitials(item.name)}
         </div>
         <div>
           <div className="flex items-center gap-1.5">
             <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-            <BadgeCheck className="h-4 w-4 text-[#3a8fbf]" />
+            <BadgeCheck className="h-4 w-4 text-[#0891B2]" />
           </div>
           <p className="text-xs text-slate-500">{item.role}</p>
         </div>
@@ -132,17 +132,17 @@ export function Testimonials() {
           backgroundSize: "72px 100%",
         }}
       />
-      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#d2ebfa]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-[#7ec8ea]/15 blur-3xl" />
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-[#0891B2]/25 blur-3xl" />
+      <div className="pointer-events-none absolute -right-16 bottom-0 h-80 w-80 rounded-full bg-[#CFFAFE]/15 blur-3xl" />
 
       <div className="relative z-10 mx-auto mb-12 max-w-4xl px-4 text-center sm:px-6">
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#b7e0f5]">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#A5F3FC]">
           Rated 5/5 by clients
         </p>
         <h2 className="text-3xl font-bold tracking-tight md:text-5xl">
           Words of praise from clients
         </h2>
-        <p className="mt-2 font-serif text-2xl italic text-[#9fd0f0] md:text-3xl">
+        <p className="mt-2 font-serif text-2xl italic text-[#67E8F9] md:text-3xl">
           about working with us
         </p>
       </div>

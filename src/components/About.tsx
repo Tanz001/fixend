@@ -40,9 +40,9 @@ export function About() {
             {pillars.map((item) => (
               <div
                 key={item.title}
-                className="rounded-[1.75rem] border border-[#d2ebfa]/80 bg-white p-8 text-center shadow-sm dark:border-border dark:bg-card"
+                className="premium-card p-8 text-center dark:border-border dark:bg-card"
               >
-                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#d2ebfa] text-primary dark:bg-secondary">
+                <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#CFFAFE] text-[#0E7490] dark:bg-secondary">
                   <item.icon className="h-6 w-6" />
                 </div>
                 <h3 className="mb-3 text-xl font-bold">{item.title}</h3>
@@ -51,7 +51,7 @@ export function About() {
             ))}
           </div>
 
-          <div className="overflow-hidden rounded-[1.75rem] border border-[#d2ebfa]/80 bg-white shadow-sm dark:border-border dark:bg-card">
+          <div className="premium-card overflow-hidden dark:border-border dark:bg-card">
             <div className="grid grid-cols-1 items-center lg:grid-cols-2">
               <div className="p-8 md:p-12">
                 <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
@@ -72,14 +72,14 @@ export function About() {
                 </p>
               </div>
 
-              <div className="relative flex min-h-[280px] items-center justify-center bg-gradient-to-br from-[#d2ebfa] via-[#e8f5fc] to-[#c5e4f5] p-8">
+              <div className="relative flex min-h-[280px] items-center justify-center bg-gradient-to-br from-[#CFFAFE] via-[#E0F7FA] to-[#A5F3FC] p-8">
                 <div className="text-center">
                   <BrandLogo
                     variant="full"
                     className="mb-4 justify-center"
                     imgClassName="mx-auto h-24 w-auto max-w-[260px] rounded-xl shadow-sm sm:h-28"
                   />
-                  <p className="font-semibold text-[#0c3d5c]">Innovation at Heart</p>
+                  <p className="font-semibold text-[#0E7490]">Innovation at Heart</p>
                 </div>
               </div>
             </div>
