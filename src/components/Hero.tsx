@@ -5,6 +5,34 @@ import { cn } from "@/lib/utils";
 
 const rotatingWords = ["websites", "mobile apps", "AI agents", "platforms"];
 
+const trustedClients = [
+  {
+    name: "Alex M.",
+    role: "Founder",
+    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&h=120&fit=crop&crop=face",
+  },
+  {
+    name: "Sara K.",
+    role: "CEO",
+    image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&h=120&fit=crop&crop=face",
+  },
+  {
+    name: "James L.",
+    role: "Product Lead",
+    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&h=120&fit=crop&crop=face",
+  },
+  {
+    name: "Mia R.",
+    role: "Operator",
+    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&h=120&fit=crop&crop=face",
+  },
+  {
+    name: "David C.",
+    role: "CTO",
+    image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop&crop=face",
+  },
+];
+
 export function Hero() {
   const [wordIndex, setWordIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -30,38 +58,28 @@ export function Hero() {
   };
 
   return (
-    <section id="home" className="relative min-h-[100svh] overflow-hidden pt-[72px]">
-      {/* Full-bleed abstract digital ecosystem background */}
+    <section id="home" className="relative min-h-[100svh] overflow-hidden bg-white pt-[72px]">
       <div className="absolute inset-0">
         <img
           src="/hero-bg.jpeg"
           alt=""
-          className="h-full w-full object-cover object-[70%_center] md:object-center"
+          className="h-full w-full object-cover object-center"
           loading="eager"
           decoding="async"
-        />
-        {/* Soft left veil so text stays readable over open space */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(8,15,35,0.82) 0%, rgba(8,15,35,0.45) 42%, rgba(8,15,35,0.15) 70%, rgba(8,15,35,0.35) 100%)",
-          }}
-          aria-hidden
         />
       </div>
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] max-w-7xl flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
         <div className="max-w-xl text-left lg:max-w-2xl">
-          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/55">
+          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#111827]/40">
             You do the business, we do the tech
           </p>
 
-          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl">
+          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-[#111827] sm:text-5xl md:text-6xl">
             We build better{" "}
             <span
               className={cn(
-                "inline-block text-[#67E8F9] transition-all duration-300",
+                "inline-block text-[#0891B2] transition-all duration-300",
                 visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
               )}
             >
@@ -70,7 +88,7 @@ export function Hero() {
             for your business
           </h1>
 
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65 sm:text-lg">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-[#111827]/55 sm:text-lg">
             Modern web apps, mobile products, and AI-powered systems — designed and shipped with
             craft.
           </p>
@@ -88,17 +106,41 @@ export function Hero() {
               size="lg"
               variant="outline"
               onClick={() => scrollTo("#services")}
-              className="h-12 min-w-[160px] rounded-full border-white/25 bg-white/10 px-7 text-[15px] text-white backdrop-blur-sm hover:bg-white/20 hover:text-white"
+              className="h-12 min-w-[160px] rounded-full border-[#111827]/15 bg-white/80 px-7 text-[15px] text-[#111827] backdrop-blur-sm hover:bg-[#CFFAFE]/50"
             >
               Explore Services
             </Button>
+          </div>
+
+          <div className="mt-12">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#111827]/40">
+              Trusted by clients worldwide
+            </p>
+            <div className="flex items-center">
+              <div className="flex -space-x-3">
+                {trustedClients.map((client) => (
+                  <img
+                    key={client.name}
+                    src={client.image}
+                    alt={client.name}
+                    title={`${client.name} · ${client.role}`}
+                    className="h-11 w-11 rounded-full border-2 border-white object-cover shadow-md"
+                    loading="lazy"
+                  />
+                ))}
+              </div>
+              <div className="ml-4">
+                <p className="text-sm font-semibold text-[#111827]">40+ clients</p>
+                <p className="text-xs text-[#111827]/45">Across US, EU & Middle East</p>
+              </div>
+            </div>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => scrollTo("#trusted")}
-          className="mt-16 flex flex-col items-start gap-1.5 text-white/40 transition hover:text-[#67E8F9] sm:mt-20"
+          className="mt-14 flex flex-col items-start gap-1.5 text-[#111827]/35 transition hover:text-[#0891B2] sm:mt-16"
         >
           <Mouse className="h-5 w-5" />
           <span className="text-[11px] font-medium uppercase tracking-wider">Scroll down</span>

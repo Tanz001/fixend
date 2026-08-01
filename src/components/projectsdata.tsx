@@ -4,8 +4,10 @@ import saloon1 from "../assets/projects/saloon1.jpeg";
 import salon from "../assets/projects/salon.mp4";
 import wellness from "../assets/projects/wellness.jpeg";
 import wellness2 from "../assets/projects/wellness2.png";
+import wellnessApp from "../assets/projects/wellness_app.png";
 import eliva from "../assets/projects/eliva.png";
 import subterraneus from "../assets/projects/subterraneus.png";
+import subApp from "../assets/projects/sub_app.png";
 import leanbloom from "../assets/projects/leanbloom.png";
 import speech from "../assets/projects/speech.jpeg";
 
@@ -198,7 +200,10 @@ export const projects: Project[] = [
       { title: "Field apps", text: "Android & iOS" },
       { title: "Live GPS", text: "Technician tracking" },
     ],
-    images: [{ src: subterraneus, label: "Overview" }],
+    images: [
+      { src: subterraneus, label: "Overview" },
+      { src: subApp, label: "Mobile app" },
+    ],
   },
 
   {
@@ -492,6 +497,7 @@ export const projects: Project[] = [
     images: [
       { src: wellness, label: "App screen" },
       { src: wellness2, label: "Care flow" },
+      { src: wellnessApp, label: "App experience" },
     ],
   },
 ];

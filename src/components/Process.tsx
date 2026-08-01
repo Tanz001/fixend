@@ -47,7 +47,7 @@ const steps = [
 ];
 
 export function Process() {
-  const [active, setActive] = useState<number | null>(null);
+  const [active, setActive] = useState<number>(0);
 
   return (
     <section
@@ -68,7 +68,7 @@ export function Process() {
         {/* Desktop accordion — dark panels with white gaps */}
         <div
           className="hidden h-[480px] md:block lg:h-[520px]"
-          onMouseLeave={() => setActive(null)}
+          onMouseLeave={() => setActive(0)}
         >
           <div className="flex h-full gap-3 lg:gap-4">
             {steps.map((step, index) => {
@@ -135,7 +135,7 @@ export function Process() {
               <button
                 key={step.num}
                 type="button"
-                onClick={() => setActive(isActive ? null : index)}
+                onClick={() => setActive(index)}
                 className={cn(
                   "w-full rounded-2xl border p-5 text-left transition-all",
                   isActive

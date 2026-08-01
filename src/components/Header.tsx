@@ -54,7 +54,7 @@ export function Header() {
     return () => window.clearTimeout(t);
   }, [location.pathname, location.hash]);
 
-  const onHero = location.pathname === "/" && !scrolled && !isMenuOpen;
+  const onHero = false; // light hero — keep dark nav text
 
   return (
     <header

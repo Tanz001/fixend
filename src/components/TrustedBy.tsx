@@ -5,6 +5,8 @@ import fitretLogo from "@/assets/logos/fitret.png";
 import leanLogo from "@/assets/logos/lean.png";
 import subLogo from "@/assets/logos/sub.png";
 import therapyLogo from "@/assets/logos/therapy.png";
+import mediconnLogo from "@/assets/logos/mediconn.png";
+import wellnessLogo from "@/assets/logos/wellness.png";
 
 const clients = [
   { name: "Eliva", src: elivaLogo },
@@ -12,15 +14,17 @@ const clients = [
   { name: "LeanBloom", src: leanLogo },
   { name: "MZ Therapeutic Consultants", src: therapyLogo },
   { name: "Fitret", src: fitretLogo },
+  { name: "Mediconn", src: mediconnLogo },
+  { name: "WellnessLink", src: wellnessLogo },
 ];
 
 function LogoItem({ name, src }: { name: string; src: string }) {
   return (
-    <div className="flex h-32 w-[340px] shrink-0 items-center justify-center px-8 sm:h-36 sm:w-[380px]">
+    <div className="flex h-36 w-[220px] shrink-0 items-center justify-center px-2 sm:h-40 sm:w-[240px] sm:px-3">
       <img
         src={src}
         alt={name}
-        className="trusted-logo max-h-24 w-auto max-w-[280px] object-contain sm:max-h-28 sm:max-w-[320px]"
+        className="trusted-logo max-h-28 w-auto max-w-[200px] object-contain sm:max-h-32 sm:max-w-[220px]"
       />
     </div>
   );
@@ -36,7 +40,7 @@ export function TrustedBy() {
 
     const tween = gsap.to(row, {
       xPercent: -50,
-      duration: 28,
+      duration: 32,
       ease: "none",
       repeat: -1,
     });
@@ -87,7 +91,7 @@ export function TrustedBy() {
         />
 
         <div className="overflow-hidden">
-          <div ref={rowRef} className="flex w-max items-center gap-2 sm:gap-4">
+          <div ref={rowRef} className="flex w-max items-center gap-0 sm:gap-1">
             {loop.map((client, i) => (
               <LogoItem
                 key={`${client.name}-${i}`}
