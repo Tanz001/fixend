@@ -47,7 +47,7 @@ export function FAQ() {
                 title={
                   <>
                     Questions,{" "}
-                    <span className="font-serif italic text-primary">answered</span>
+                    <span className="font-semibold text-primary">answered</span>
                   </>
                 }
                 description="Everything you need to know before we start. Still curious? Reach out and ask us anything."

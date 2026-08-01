@@ -50,7 +50,7 @@ export function Contact() {
             <h2 className="mb-2 text-3xl font-bold tracking-tight text-foreground md:text-5xl md:leading-[1.15]">
               Have a project idea in mind?
             </h2>
-            <p className="mb-6 font-serif text-3xl italic text-primary md:text-4xl">
+            <p className="mb-6 text-3xl font-semibold text-primary md:text-4xl">
               Let&apos;s get started
             </p>
 
@@ -63,7 +63,7 @@ export function Contact() {
               <img
                 src={sikander}
                 alt="Sikander Qaiser"
-                className="h-16 w-16 rounded-2xl object-cover shadow-sm ring-1 ring-[#CFFAFE]"
+                className="h-28 w-28 rounded-[1.25rem] object-cover shadow-md ring-1 ring-[#CFFAFE] sm:h-32 sm:w-32"
               />
               <div>
                 <p className="text-lg font-semibold tracking-tight">Sikander Qaiser</p>
@@ -204,12 +204,10 @@ export function Contact() {
               <p className="text-center text-sm text-muted-foreground">
                 Prefer email?{" "}
                 <a
-                  href="https://mail.google.com/mail/?view=cm&to=sikander.qaiser@outlook.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:hello@fixend.dev"
                   className="font-medium text-primary hover:underline"
                 >
-                  Reach the CEO directly
+                  hello@fixend.dev
                 </a>
               </p>
             </form>

@@ -44,7 +44,7 @@ export function Problem() {
             title={
               <>
                 Most products look fine —{" "}
-                <span className="font-serif italic text-[#A5F3FC]">but stall growth</span>
+                <span className="font-semibold text-[#A5F3FC]">but stall growth</span>
               </>
             }
             description="A pretty screen isn't a strategy. Without clear UX, solid engineering, and a path to launch, it's just another unfinished build."

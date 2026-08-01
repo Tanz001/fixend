@@ -142,7 +142,7 @@ export function Testimonials() {
         <h2 className="text-3xl font-bold tracking-tight md:text-5xl">
           Words of praise from clients
         </h2>
-        <p className="mt-2 font-serif text-2xl italic text-[#67E8F9] md:text-3xl">
+        <p className="mt-2 text-2xl font-semibold text-[#67E8F9] md:text-3xl">
           about working with us
         </p>
       </div>

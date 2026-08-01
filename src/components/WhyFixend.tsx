@@ -16,34 +16,57 @@ export function WhyFixend() {
     if (!section || !text) return;
 
     const words = text.querySelectorAll(".why-word");
+    if (!words.length) return;
 
     const ctx = gsap.context(() => {
-      gsap.set(words, { opacity: 0.18 });
+      gsap.set(words, { opacity: 0.15 });
 
-      gsap.to(words, {
-        opacity: 1,
-        stagger: 0.04,
-        ease: "none",
+      const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top 70%",
-          end: "bottom 45%",
-          scrub: true,
+          start: "top top",
+          end: "+=160%",
+          pin: true,
+          scrub: 0.6,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
+      });
+
+      tl.to(words, {
+        opacity: 1,
+        stagger: 0.08,
+        ease: "none",
       });
     }, section);
 
-    return () => ctx.revert();
+    // Refresh after Lenis / layout settle
+    const t = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+
+    return () => {
+      window.clearTimeout(t);
+      ctx.revert();
+    };
   }, []);
 
   const copy =
     "We help founders and growing teams ship modern products with strategic design, solid engineering, and AI where it actually helps. Every build is engineered to feel clear, convert better, and stay maintainable as you scale.";
 
+  const scrollToContact = () => {
+    const lenis = (
+      window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
+    ).__lenis;
+    const el = document.querySelector("#contact") as HTMLElement | null;
+    if (el && lenis) lenis.scrollTo(el, { offset: -72 });
+    else el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section
       id="why"
       ref={sectionRef}
-      className="surface-white relative overflow-hidden py-24 dark:bg-background md:py-32"
+      className="relative overflow-hidden bg-white py-24 dark:bg-background md:py-32"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
@@ -59,14 +82,19 @@ export function WhyFixend() {
             className="text-3xl font-medium leading-[1.25] tracking-tight text-foreground md:text-5xl md:leading-[1.2]"
           >
             {copy.split(" ").map((word, i) => {
-              const accent = ["ship", "modern", "design,", "engineering,", "AI", "scale."].includes(
-                word
-              );
+              const accent = [
+                "ship",
+                "modern",
+                "design,",
+                "engineering,",
+                "AI",
+                "scale.",
+              ].includes(word);
               return (
                 <span
                   key={`${word}-${i}`}
                   className={`why-word inline-block pr-[0.28em] ${
-                    accent ? "font-serif italic text-primary" : ""
+                    accent ? "font-semibold text-primary" : ""
                   }`}
                 >
                   {word}
@@ -78,11 +106,7 @@ export function WhyFixend() {
           <div className="mt-10 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <Button
               size="lg"
-              onClick={() =>
-                document
-                  .querySelector("#contact")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+              onClick={scrollToContact}
               className="btn-primary-fixend h-12 px-7"
             >
               Book a call

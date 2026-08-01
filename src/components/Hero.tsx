@@ -1,209 +1,108 @@
-import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, ArrowDownRight } from "lucide-react";
-import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
+import { useEffect, useState } from "react";
+import { ArrowRight, Mouse } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { projects } from "./projectsdata";
 import { cn } from "@/lib/utils";
 
-const heroSlugs = [
-  "eliva",
-  "subterraneus",
-  "mz-therapeutic-consultants",
-  "leanbloom",
-] as const;
-
-const productSlides = heroSlugs
-  .map((slug) => projects.find((p) => p.slug === slug))
-  .filter((project): project is (typeof projects)[number] => Boolean(project))
-  .map((project) => {
-    const cover = project.images.find(
-      (img) => typeof img.src === "string" && !img.src.includes(".mp4")
-    );
-    return {
-      slug: project.slug,
-      title: project.title.replace(/ App$/, ""),
-      tech: project.tech.slice(0, 2).join(" · "),
-      image: (cover ?? project.images[0]).src,
-    };
-  });
+const rotatingWords = ["websites", "mobile apps", "AI agents", "platforms"];
 
 export function Hero() {
-  const [selected, setSelected] = useState(0);
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "center" }, [
-    Autoplay({ delay: 3800, stopOnInteraction: false, stopOnMouseEnter: true }),
-  ]);
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setSelected(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on("select", onSelect);
-    emblaApi.on("reInit", onSelect);
-    return () => {
-      emblaApi.off("select", onSelect);
-      emblaApi.off("reInit", onSelect);
-    };
-  }, [emblaApi, onSelect]);
+    const interval = window.setInterval(() => {
+      setVisible(false);
+      window.setTimeout(() => {
+        setWordIndex((i) => (i + 1) % rotatingWords.length);
+        setVisible(true);
+      }, 280);
+    }, 2600);
+    return () => window.clearInterval(interval);
+  }, []);
 
-  const handleGetStarted = () => {
+  const scrollTo = (href: string) => {
     const lenis = (
       window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
     ).__lenis;
-    const el = document.querySelector("#contact") as HTMLElement | null;
-    if (el && lenis) lenis.scrollTo(el, { offset: -72 });
-    else el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleLearnMore = () => {
-    const lenis = (
-      window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
-    ).__lenis;
-    const el = document.querySelector("#about") as HTMLElement | null;
+    const el = document.querySelector(href) as HTMLElement | null;
     if (el && lenis) lenis.scrollTo(el, { offset: -72 });
     else el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    <section
-      id="home"
-      className="relative min-h-[100svh] overflow-hidden bg-background pt-[72px] transition-colors duration-300"
-    >
-      {/* Light atmosphere */}
-      <div
-        className="pointer-events-none absolute inset-0 dark:hidden"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 50% at 85% 20%, rgba(207,250,254,0.9), transparent 55%), radial-gradient(ellipse 50% 40% at 10% 80%, rgba(8,145,178,0.08), transparent 50%)",
-        }}
-        aria-hidden
-      />
-      {/* Dark atmosphere */}
-      <div
-        className="pointer-events-none absolute inset-0 hidden dark:block"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 50% at 85% 15%, rgba(8,145,178,0.22), transparent 55%), radial-gradient(ellipse 45% 40% at 10% 80%, rgba(8,145,178,0.1), transparent 50%)",
-        }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.2]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, hsl(var(--foreground) / 0.06) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--foreground) / 0.06) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          maskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
-        }}
-        aria-hidden
-      />
+    <section id="home" className="relative min-h-[100svh] overflow-hidden pt-[72px]">
+      {/* Full-bleed abstract digital ecosystem background */}
+      <div className="absolute inset-0">
+        <img
+          src="/hero-bg.jpeg"
+          alt=""
+          className="h-full w-full object-cover object-[70%_center] md:object-center"
+          loading="eager"
+          decoding="async"
+        />
+        {/* Soft left veil so text stays readable over open space */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(8,15,35,0.82) 0%, rgba(8,15,35,0.45) 42%, rgba(8,15,35,0.15) 70%, rgba(8,15,35,0.35) 100%)",
+          }}
+          aria-hidden
+        />
+      </div>
 
-      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] max-w-7xl flex-col justify-center px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-          <div className="animate-fade-in-up max-w-2xl">
-            <div className="mb-7 flex items-center gap-3">
-              <span className="h-px w-8 bg-primary" />
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-                Fixend
-              </p>
-            </div>
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-72px)] max-w-7xl flex-col justify-center px-4 py-16 sm:px-6 lg:px-8">
+        <div className="max-w-xl text-left lg:max-w-2xl">
+          <p className="mb-6 text-[11px] font-semibold uppercase tracking-[0.28em] text-white/55">
+            You do the business, we do the tech
+          </p>
 
-            <h1 className="mb-6 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-[4.25rem]">
-              Software that feels{" "}
-              <span className="font-serif italic font-medium text-primary">
-                clear, fast,
-              </span>{" "}
-              and built to grow.
-            </h1>
+          <h1 className="text-4xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl md:text-6xl">
+            We build better{" "}
+            <span
+              className={cn(
+                "inline-block text-[#67E8F9] transition-all duration-300",
+                visible ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+              )}
+            >
+              {rotatingWords[wordIndex]}
+            </span>{" "}
+            for your business
+          </h1>
 
-            <p className="mb-9 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              We design and ship modern web apps, mobile products, and AI-powered systems for
-              founders and teams who care about craft.
-            </p>
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65 sm:text-lg">
+            Modern web apps, mobile products, and AI-powered systems — designed and shipped with
+            craft.
+          </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button
-                size="lg"
-                onClick={handleGetStarted}
-                className="btn-primary-fixend glow-effect h-12 px-7 text-[15px]"
-              >
-                Start a project
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-              <button
-                type="button"
-                onClick={handleLearnMore}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full px-2 text-[15px] font-medium text-muted-foreground transition-colors hover:text-primary"
-              >
-                Explore the studio
-                <ArrowDownRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Products carousel */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="pointer-events-none absolute -right-8 top-10 h-40 w-40 rounded-full bg-[#CFFAFE] blur-3xl dark:bg-primary/25" />
-            <div className="pointer-events-none absolute -bottom-4 left-4 h-28 w-28 rounded-full bg-primary/20 blur-2xl" />
-
-            <div className="relative">
-              <div className="overflow-hidden" ref={emblaRef}>
-                <div className="flex">
-                  {productSlides.map((slide, index) => (
-                    <div
-                      key={slide.slug}
-                      className="min-w-0 shrink-0 grow-0 basis-full px-1"
-                    >
-                      <div
-                        className={cn(
-                          "transition-opacity duration-500",
-                          selected === index ? "opacity-100" : "opacity-70"
-                        )}
-                      >
-                        <img
-                          src={slide.image}
-                          alt={slide.title}
-                          className="aspect-[4/3] w-full rounded-2xl object-cover object-top shadow-[0_32px_64px_-28px_rgba(17,24,39,0.4)] dark:shadow-[0_32px_64px_-28px_rgba(0,0,0,0.65)]"
-                          loading={index === 0 ? "eager" : "lazy"}
-                          decoding="async"
-                        />
-
-                        <div className="mt-5 text-center">
-                          <p className="text-sm font-semibold tracking-tight text-foreground">
-                            {slide.title}
-                          </p>
-                          <p className="mt-1 text-xs text-muted-foreground">{slide.tech}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 flex items-center justify-center gap-2">
-                {productSlides.map((slide, index) => (
-                  <button
-                    key={slide.slug}
-                    type="button"
-                    aria-label={`Show ${slide.title}`}
-                    aria-current={selected === index}
-                    onClick={() => emblaApi?.scrollTo(index)}
-                    className={cn(
-                      "h-1.5 rounded-full transition-all duration-300",
-                      selected === index
-                        ? "w-7 bg-primary"
-                        : "w-1.5 bg-foreground/20 hover:bg-foreground/40"
-                    )}
-                  />
-                ))}
-              </div>
-            </div>
+          <div className="mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <Button
+              size="lg"
+              onClick={() => scrollTo("#contact")}
+              className="btn-primary-fixend h-12 min-w-[160px] px-7 text-[15px]"
+            >
+              Get a Quote
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => scrollTo("#services")}
+              className="h-12 min-w-[160px] rounded-full border-white/25 bg-white/10 px-7 text-[15px] text-white backdrop-blur-sm hover:bg-white/20 hover:text-white"
+            >
+              Explore Services
+            </Button>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => scrollTo("#trusted")}
+          className="mt-16 flex flex-col items-start gap-1.5 text-white/40 transition hover:text-[#67E8F9] sm:mt-20"
+        >
+          <Mouse className="h-5 w-5" />
+          <span className="text-[11px] font-medium uppercase tracking-wider">Scroll down</span>
+        </button>
       </div>
     </section>
   );

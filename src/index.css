@@ -111,7 +111,7 @@
   }
 
   .font-serif {
-    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-family: "Outfit", system-ui, sans-serif;
   }
 
   ::selection {
@@ -144,8 +144,8 @@
   }
 
   .accent-italic {
-    font-family: "Fraunces", Georgia, "Times New Roman", serif;
-    font-style: italic;
+    font-family: "Outfit", system-ui, sans-serif;
+    font-weight: 600;
     color: #0891b2;
   }
 

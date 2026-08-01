@@ -40,7 +40,6 @@ export function Footer() {
 
   const quickLinks = [
     { label: "Home", href: "#home" },
-    { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
     { label: "Projects", href: "#projects" },
     { label: "FAQ", href: "#faq" },
@@ -76,7 +75,7 @@ export function Footer() {
             </p>
             <h2 className="max-w-lg text-2xl font-bold tracking-tight sm:text-3xl">
               Let&apos;s ship your next product with{" "}
-              <span className="font-serif italic font-medium text-[#A5F3FC]">Fixend</span>.
+              <span className="font-medium text-[#A5F3FC]">Fixend</span>.
             </h2>
           </div>
           <button
@@ -137,13 +136,12 @@ export function Footer() {
                 <Linkedin className="h-4 w-4" />
               </a>
               <a
-                href="https://mail.google.com/mail/?view=cm&to=info@q3innovation.co"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition hover:border-[#0891B2] hover:bg-[#0891B2] hover:text-white"
-                aria-label="Email"
+                href="mailto:hello@fixend.dev"
+                className="flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-sm text-white/70 transition hover:border-[#0891B2] hover:bg-[#0891B2] hover:text-white"
+                aria-label="Email hello@fixend.dev"
               >
                 <Mail className="h-4 w-4" />
+                hello@fixend.dev
               </a>
             </div>
           </div>

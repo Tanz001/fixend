@@ -30,7 +30,7 @@ export function About() {
             eyebrow="About"
             title={
               <>
-                About <span className="font-serif italic text-primary">Fixend</span>
+                About <span className="font-semibold text-primary">Fixend</span>
               </>
             }
             description="We are a forward-thinking technology company specializing in cutting-edge software development, research & development, and innovative digital solutions."
@@ -59,7 +59,7 @@ export function About() {
                 </p>
                 <h3 className="mb-5 text-3xl font-bold tracking-tight">
                   Built to turn ideas into{" "}
-                  <span className="font-serif italic text-primary">reliable products</span>
+                  <span className="font-semibold text-primary">reliable products</span>
                 </h3>
                 <p className="mb-4 leading-relaxed text-muted-foreground">
                   Fixend was founded with a simple belief: technology should solve real problems and

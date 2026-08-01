@@ -1,182 +1,199 @@
-import { useEffect, useRef } from "react";
-import { ArrowRight, Check, Smartphone, Globe, Palette, Brain, Cloud, Sparkles } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useState } from "react";
+import { ArrowRight, Smartphone, Globe, Brain, Cloud } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const services = [
   {
-    num: "01",
-    icon: Smartphone,
-    title: "App Development",
-    description: "Cross-platform mobile products with polished UX across iOS and Android.",
-    points: ["React Native & Flutter", "Store-ready launches", "Realtime features"],
-  },
-  {
-    num: "02",
+    id: "web",
     icon: Globe,
     title: "Web Development",
-    description: "Fast, conversion-focused websites and web apps built to perform.",
-    points: ["Modern React stacks", "API & backend builds", "E-commerce ready"],
+    description:
+      "Custom websites and scalable web applications built for speed, clarity, and conversion — from marketing sites to full platforms.",
   },
   {
-    num: "03",
-    icon: Palette,
-    title: "UI/UX Design",
-    description: "Research-led interfaces that feel clear, premium, and on-brand.",
-    points: ["Prototypes & flows", "Design systems", "Usability testing"],
-    popular: true,
+    id: "app",
+    icon: Smartphone,
+    title: "App Development",
+    description:
+      "Cross-platform iOS and Android products with polished UX, realtime features, and store-ready delivery.",
   },
   {
-    num: "04",
+    id: "ai",
     icon: Brain,
     title: "AI Solutions",
-    description: "Practical AI features that automate work and unlock better decisions.",
-    points: ["Assistants & chat", "Model integration", "Automation flows"],
+    description:
+      "Practical AI features — assistants, automation, and model integrations that unlock real value for your users.",
   },
   {
-    num: "05",
+    id: "cloud",
     icon: Cloud,
     title: "Cloud & Scale",
-    description: "Reliable infrastructure so your product stays fast as you grow.",
-    points: ["Firebase & AWS", "Auth & payments", "Monitoring"],
-  },
-  {
-    num: "06",
-    icon: Sparkles,
-    title: "Product Partnership",
-    description: "Ongoing design and engineering support after launch.",
-    points: ["Roadmap support", "Iteration sprints", "Priority fixes"],
+    description:
+      "Reliable infrastructure, auth, payments, and monitoring so your product stays fast as you grow.",
   },
 ];
 
 export function Services() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState<string | null>(null);
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    const track = trackRef.current;
-    if (!section || !track) return;
-
-    const mm = gsap.matchMedia();
-
-    mm.add("(min-width: 768px)", () => {
-      const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
-
-      const tween = gsap.to(track, {
-        x: () => -getScroll(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${getScroll()}`,
-          scrub: 1,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      return () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-      };
-    });
-
-    return () => mm.revert();
-  }, []);
+  const scrollToContact = () => {
+    const lenis = (
+      window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
+    ).__lenis;
+    const el = document.querySelector("#contact") as HTMLElement | null;
+    if (el && lenis) lenis.scrollTo(el, { offset: -72 });
+    else el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <section
       id="services"
-      ref={sectionRef}
-      className="relative overflow-hidden surface-light py-20 dark:bg-background md:flex md:h-screen md:flex-col md:py-0"
+      className="relative overflow-hidden bg-[#FAFAFA] py-20 dark:bg-background md:py-28"
     >
-      <div className="pointer-events-none absolute inset-0 opacity-40">
-        <div className="absolute -left-20 top-20 h-64 w-64 rounded-full bg-[#CFFAFE] blur-3xl" />
-        <div className="absolute bottom-10 right-10 h-72 w-72 rounded-full bg-[#0891B2]/10 blur-3xl" />
-      </div>
-
-      {/* Header stays in normal flow so cards never cover it */}
-      <div className="relative z-20 shrink-0 px-4 pt-6 md:px-8 md:pt-28 lg:px-12">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-              What we do
-            </p>
-            <h2 className="max-w-xl text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-              Everything you need to{" "}
-              <span className="font-serif italic text-primary">attract & convert</span>
-            </h2>
-          </div>
-          <p className="max-w-md text-muted-foreground md:text-right">
-            From custom development to AI — every service is built to ship real products.
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 max-w-3xl">
+          <h2 className="text-3xl font-bold tracking-tight text-[#111827] dark:text-foreground sm:text-4xl md:text-[2.75rem] md:leading-tight">
+            Customized Services Designed for Your Business
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#111827]/55 dark:text-muted-foreground sm:text-lg">
+            From MVPs to enterprise platforms — we design, build, and ship the product surfaces
+            your team needs to grow.
           </p>
         </div>
-      </div>
 
-      {/* Cards sit below the heading with clear spacing */}
-      <div className="relative z-10 mt-10 flex min-h-0 flex-1 items-center md:mt-12 md:pb-16">
+        {/* Desktop — detail panel slides up from below */}
         <div
-          ref={trackRef}
-          className="flex w-max gap-5 px-4 pb-4 md:gap-6 md:px-12 md:pb-0"
-          style={{ willChange: "transform" }}
+          className="hidden items-start gap-4 md:flex lg:gap-5"
+          onMouseLeave={() => setActive(null)}
         >
-          {services.map((service) => (
-            <article
-              key={service.num}
-              className="premium-card relative flex w-[85vw] max-w-[340px] shrink-0 flex-col p-7 dark:border-border dark:bg-card sm:w-[320px]"
-            >
-              <div className="mb-8 flex items-start justify-between">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#CFFAFE] text-[#0E7490]">
-                  <service.icon className="h-5 w-5" />
-                </div>
-                <div className="flex items-center gap-2">
-                  {service.popular && (
-                    <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                      Popular
-                    </span>
-                  )}
-                  <span className="text-sm font-medium text-muted-foreground/70">{service.num}</span>
-                </div>
-              </div>
-
-              <h3 className="mb-3 text-2xl font-bold tracking-tight">{service.title}</h3>
-              <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
-                {service.description}
-              </p>
-
-              <ul className="mb-8 space-y-2.5">
-                {service.points.map((point) => (
-                  <li key={point} className="flex items-center gap-2.5 text-sm">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#CFFAFE] text-[#0E7490]">
-                      <Check className="h-3 w-3" />
-                    </span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary transition-all hover:gap-2"
+          {services.map((service) => {
+            const isActive = active === service.id;
+            const Icon = service.icon;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                onMouseEnter={() => setActive(service.id)}
+                onFocus={() => setActive(service.id)}
+                className={cn(
+                  "relative flex-1 overflow-hidden rounded-[1.5rem] border text-left transition-all duration-500 ease-out",
+                  isActive
+                    ? "min-h-[440px] border-transparent shadow-[0_28px_60px_-30px_rgba(17,24,39,0.55)]"
+                    : "min-h-[320px] border-[#0891B2]/20 bg-white dark:border-border dark:bg-card lg:min-h-[340px]"
+                )}
               >
-                Learn more <ArrowRight className="h-4 w-4" />
-              </a>
-            </article>
-          ))}
+                {/* Collapsed face */}
+                <div
+                  className={cn(
+                    "flex h-full min-h-[320px] flex-col items-center px-5 py-10 transition-opacity duration-300 lg:min-h-[340px]",
+                    isActive ? "opacity-0" : "opacity-100"
+                  )}
+                >
+                  <div className="mt-4 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#0891B2]/25 text-[#0891B2] dark:border-primary/30 dark:text-primary lg:h-24 lg:w-24">
+                    <Icon className="h-10 w-10 lg:h-11 lg:w-11" strokeWidth={1.5} />
+                  </div>
+                  <div className="flex flex-1 items-end pb-2">
+                    <h3 className="text-center text-base font-bold tracking-tight text-[#111827] dark:text-foreground lg:text-lg">
+                      {service.title}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Active panel — rises from below */}
+                <div
+                  className={cn(
+                    "absolute inset-0 flex flex-col justify-between bg-[#111827] p-7 text-white transition-transform duration-500 ease-out lg:p-8",
+                    isActive ? "translate-y-0" : "translate-y-full"
+                  )}
+                >
+                  <div>
+                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 text-white lg:h-[4.5rem] lg:w-[4.5rem]">
+                      <Icon className="h-8 w-8 lg:h-9 lg:w-9" strokeWidth={1.5} />
+                    </div>
+                    <h3 className="text-xl font-bold tracking-tight lg:text-2xl">
+                      {service.title}
+                    </h3>
+                    <p className="mt-4 text-sm leading-relaxed text-white/65 lg:text-[15px]">
+                      {service.description}
+                    </p>
+                  </div>
+                  <span
+                    role="link"
+                    tabIndex={0}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      scrollToContact();
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") scrollToContact();
+                    }}
+                    className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:gap-2.5"
+                  >
+                    View details
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Mobile */}
+        <div className="grid gap-3 sm:grid-cols-2 md:hidden">
+          {services.map((service) => {
+            const isActive = active === service.id;
+            const Icon = service.icon;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                onClick={() => setActive(isActive ? null : service.id)}
+                className={cn(
+                  "relative min-h-[220px] overflow-hidden rounded-[1.35rem] border text-left transition-all",
+                  isActive
+                    ? "border-transparent bg-[#111827] text-white"
+                    : "border-[#0891B2]/20 bg-white dark:border-border dark:bg-card"
+                )}
+              >
+                {!isActive ? (
+                  <div className="flex h-full min-h-[220px] flex-col items-center p-6">
+                    <div className="mt-2 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#0891B2]/25 text-[#0891B2]">
+                      <Icon className="h-8 w-8" strokeWidth={1.5} />
+                    </div>
+                    <div className="flex flex-1 items-end">
+                      <h3 className="text-center text-base font-bold tracking-tight">
+                        {service.title}
+                      </h3>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="animate-in slide-in-from-bottom-4 flex min-h-[260px] flex-col justify-between p-6 duration-300">
+                    <div>
+                      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20">
+                        <Icon className="h-7 w-7" strokeWidth={1.5} />
+                      </div>
+                      <h3 className="text-lg font-bold tracking-tight">{service.title}</h3>
+                      <p className="mt-3 text-sm leading-relaxed text-white/65">
+                        {service.description}
+                      </p>
+                    </div>
+                    <span
+                      className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-white"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        scrollToContact();
+                      }}
+                    >
+                      View details
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
-
-      <p className="relative z-20 mt-4 px-4 text-sm text-muted-foreground md:mt-0 md:shrink-0 md:px-12 md:pb-8">
-        ← Scroll to explore all six services →
-      </p>
     </section>
   );
 }

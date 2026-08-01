@@ -1,164 +1,132 @@
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getProjectCover, projects } from "./projectsdata";
 
-gsap.registerPlugin(ScrollTrigger);
+function ProjectCard({
+  project,
+}: {
+  project: (typeof projects)[number];
+}) {
+  const cover = getProjectCover(project.images);
+  return (
+    <Link
+      to={`/projects/${project.slug}`}
+      className="group w-[280px] shrink-0 overflow-hidden rounded-[1.35rem] bg-[#111827] shadow-[0_20px_45px_-25px_rgba(17,24,39,0.5)] transition-transform duration-300 hover:-translate-y-1 sm:w-[320px]"
+    >
+      <div className="aspect-[4/3] overflow-hidden bg-[#0f172a]">
+        {cover && (
+          <img
+            src={cover.src}
+            alt={project.title}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+            loading="lazy"
+          />
+        )}
+      </div>
+    </Link>
+  );
+}
 
 export function Projects() {
-  const navigate = useNavigate();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const row1Ref = useRef<HTMLDivElement>(null);
+  const row2Ref = useRef<HTMLDivElement>(null);
+
+  const row1 = projects;
+  const row2 = [...projects].reverse();
 
   useEffect(() => {
-    const track = trackRef.current;
-    const stage = stageRef.current;
-    if (!track || !stage) return;
-
-    const cards = gsap.utils.toArray<HTMLElement>(".case-card", stage);
-    if (cards.length < 2) return;
-
+    const row1El = row1Ref.current;
+    const row2El = row2Ref.current;
+    if (!row1El || !row2El) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const ctx = gsap.context(() => {
-      // First card visible; each later card starts fully below and slides up over it
-      gsap.set(cards[0], { yPercent: 0 });
-      gsap.set(cards.slice(1), { yPercent: 100 });
+    // Row 1: left → right visually means content moves right, so animate from -50% to 0
+    // Actually typical marquees:
+    // - "moving left to right" for first row = items travel L→R = tween xPercent from -50 to 0 (or from 0 to 50)
+    // Looking at testimonials: row1 goes xPercent -50 (moves left), row2 goes from -50 to 0 (moves right)
+    // User asked: first row left to right, second right to left
+    // Left to right = content moves rightward = x increases = from -50% to 0
+    // Right to left = content moves leftward = x decreases = to -50%
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: track,
-          start: "top top",
-          end: () => `+=${(cards.length - 1) * window.innerHeight}`,
-          scrub: true,
-          pin: stage,
-          pinSpacing: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
+    const tween1 = gsap.fromTo(
+      row1El,
+      { xPercent: -50 },
+      {
+        xPercent: 0,
+        duration: 45,
+        ease: "none",
+        repeat: -1,
+      }
+    );
 
-      // Sequential: card 2 covers card 1, then card 3 covers card 2
-      cards.slice(1).forEach((card) => {
-        tl.to(card, { yPercent: 0, ease: "none", duration: 1 }, ">");
-      });
+    const tween2 = gsap.to(row2El, {
+      xPercent: -50,
+      duration: 40,
+      ease: "none",
+      repeat: -1,
+    });
 
-      const onResize = () => ScrollTrigger.refresh();
-      window.addEventListener("resize", onResize);
-      requestAnimationFrame(() => ScrollTrigger.refresh());
+    const pause = () => {
+      tween1.pause();
+      tween2.pause();
+    };
+    const play = () => {
+      tween1.play();
+      tween2.play();
+    };
 
-      return () => window.removeEventListener("resize", onResize);
-    }, track);
+    const section = row1El.closest("section");
+    section?.addEventListener("mouseenter", pause);
+    section?.addEventListener("mouseleave", play);
 
-    return () => ctx.revert();
+    return () => {
+      tween1.kill();
+      tween2.kill();
+      section?.removeEventListener("mouseenter", pause);
+      section?.removeEventListener("mouseleave", play);
+    };
   }, []);
 
+  const loop1 = [...row1, ...row1];
+  const loop2 = [...row2, ...row2];
+
   return (
-    <section id="projects" className="surface-light pb-8 pt-24 dark:bg-background md:pt-28">
-      <div className="container mx-auto mb-12 px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-            Case Studies
-          </p>
-          <h2 className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">
-            Real businesses.{" "}
-            <span className="font-serif italic text-primary">Real products shipped.</span>
-          </h2>
-          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-            Scroll to reveal each case over the last — scroll back to bring the one underneath
-            forward again.
-          </p>
-        </div>
+    <section
+      id="projects"
+      className="relative overflow-hidden bg-[#FAFAFA] py-20 dark:bg-background md:py-28"
+    >
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#CFFAFE]/50 blur-3xl dark:bg-primary/10"
+        aria-hidden
+      />
+
+      <div className="relative mx-auto mb-12 max-w-6xl px-4 text-center sm:px-6 lg:px-8">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-[#0891B2]">
+          Portfolio
+        </p>
+        <h2 className="text-3xl font-bold tracking-tight text-[#111827] dark:text-foreground sm:text-4xl md:text-5xl">
+          Projects we&apos;ve{" "}
+          <span className="text-[#0891B2]">shipped</span>
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-base text-[#111827]/55 dark:text-muted-foreground">
+          A living strip of real products — hover to pause, click to open a case study.
+        </p>
       </div>
 
-      <div
-        ref={trackRef}
-        style={{ height: `${projects.length * 100}vh` }}
-        className="relative"
-      >
-        <div ref={stageRef} className="relative h-screen overflow-hidden">
-          <div className="relative mx-auto h-full max-w-6xl px-4 sm:px-6 lg:px-8">
-            {projects.map((project, index) => (
-              <div
-                key={project.slug}
-                className="case-card absolute inset-x-4 top-6 bottom-6 sm:inset-x-6 lg:inset-x-8"
-                style={{ zIndex: index + 1 }}
-              >
-                <article className="h-full overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#111827] shadow-[0_28px_70px_-30px_rgba(17,24,39,0.55)] will-change-transform dark:border-border">
-                  <div className="grid h-full lg:grid-cols-2">
-                    <div className="flex flex-col justify-between overflow-y-auto p-7 text-white md:p-10">
-                      <div>
-                        <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-[#67E8F9]">
-                          <span className="font-semibold tracking-wide">
-                            CASE {String(index + 1).padStart(2, "0")} of{" "}
-                            {String(projects.length).padStart(2, "0")}
-                          </span>
-                          <span className="text-white/25">•</span>
-                          <span>{project.tech.slice(0, 2).join(" • ")}</span>
-                        </div>
+      <div className="relative space-y-5">
+        <div className="overflow-hidden">
+          <div ref={row1Ref} className="flex w-max gap-5 px-4">
+            {loop1.map((project, i) => (
+              <ProjectCard key={`r1-${project.slug}-${i}`} project={project} />
+            ))}
+          </div>
+        </div>
 
-                        <h3 className="mb-4 text-2xl font-bold leading-tight tracking-tight md:text-4xl">
-                          {project.title}
-                          <span className="mt-2 block text-lg font-normal text-white/70 md:text-xl">
-                            {project.tagline}
-                          </span>
-                        </h3>
-
-                        <p className="max-w-md text-sm leading-relaxed text-white/70 md:text-base">
-                          {project.summary}
-                        </p>
-
-                        <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6">
-                          {project.highlights.map((item) => (
-                            <div key={item.title}>
-                              <p className="text-sm font-semibold text-[#A5F3FC]">{item.title}</p>
-                              <p className="mt-1 text-xs text-white/55">{item.text}</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="mt-8 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-                        <div>
-                          <p className="text-xs uppercase tracking-wider text-white/45">
-                            The outcome
-                          </p>
-                          <p className="mt-1 text-sm text-white/80">
-                            A polished product experience ready for real users.
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/projects/${project.slug}`)}
-                          className="btn-on-dark inline-flex h-11 shrink-0 items-center gap-2 px-5 text-sm"
-                        >
-                          View case
-                          <ArrowUpRight className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="relative flex min-h-[240px] items-center justify-center overflow-hidden bg-gradient-to-br from-[#CFFAFE] via-[#E0F7FA] to-[#A5F3FC] p-6 md:min-h-0 md:p-10">
-                      <div
-                        className="absolute inset-0 opacity-30"
-                        style={{
-                          backgroundImage: "radial-gradient(#ffffff 1px, transparent 1px)",
-                          backgroundSize: "18px 18px",
-                        }}
-                      />
-                      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-white/70 bg-white/45 p-3 shadow-2xl backdrop-blur-sm">
-                        <img
-                          src={getProjectCover(project.images).src}
-                          alt={project.title}
-                          className="aspect-[4/3] w-full rounded-xl object-cover object-top"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </div>
+        <div className="overflow-hidden">
+          <div ref={row2Ref} className="flex w-max gap-5 px-4">
+            {loop2.map((project, i) => (
+              <ProjectCard key={`r2-${project.slug}-${i}`} project={project} />
             ))}
           </div>
         </div>

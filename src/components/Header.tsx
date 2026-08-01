@@ -13,7 +13,6 @@ export function Header() {
 
   const navItems = [
     { label: "Home", href: "#home" },
-    { label: "About", href: "#about" },
     { label: "Services", href: "#services" },
     { label: "Projects", href: "#projects" },
     { label: "FAQ", href: "#faq" },
@@ -55,6 +54,8 @@ export function Header() {
     return () => window.clearTimeout(t);
   }, [location.pathname, location.hash]);
 
+  const onHero = location.pathname === "/" && !scrolled && !isMenuOpen;
+
   return (
     <header
       className={cn(
@@ -82,7 +83,12 @@ export function Header() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="text-[1.15rem] font-semibold tracking-tight text-foreground sm:text-[1.25rem]">
+          <span
+            className={cn(
+              "text-[1.15rem] font-semibold tracking-tight sm:text-[1.25rem]",
+              onHero ? "text-white" : "text-foreground"
+            )}
+          >
             Fixend
           </span>
         </button>
@@ -93,7 +99,12 @@ export function Header() {
               key={item.label}
               type="button"
               onClick={() => handleNavClick(item.href)}
-              className="group relative text-[13px] font-medium tracking-wide text-muted-foreground transition-colors hover:text-foreground"
+              className={cn(
+                "group relative text-[13px] font-medium tracking-wide transition-colors",
+                onHero
+                  ? "text-white/70 hover:text-white"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
             >
               {item.label}
               <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
@@ -105,7 +116,10 @@ export function Header() {
           <button
             type="button"
             onClick={() => handleNavClick("#contact")}
-            className="hidden text-[13px] font-medium text-muted-foreground transition-colors hover:text-primary md:inline-flex"
+            className={cn(
+              "hidden text-[13px] font-medium transition-colors md:inline-flex",
+              onHero ? "text-white/70 hover:text-[#67E8F9]" : "text-muted-foreground hover:text-primary"
+            )}
           >
             Book a call
           </button>

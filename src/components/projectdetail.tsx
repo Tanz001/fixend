@@ -238,7 +238,7 @@ export function ProjectDetail() {
               </p>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 What we{" "}
-                <span className="font-serif italic font-medium text-[#0891B2]">built</span>
+                <span className="font-medium text-[#0891B2]">built</span>
               </h2>
               <p className="mt-5 text-lg leading-relaxed text-[#111827]/60 dark:text-muted-foreground">
                 {project.summary}
@@ -298,7 +298,7 @@ export function ProjectDetail() {
               </p>
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 Key{" "}
-                <span className="font-serif italic font-medium text-[#A5F3FC]">features</span>
+                <span className="font-medium text-[#A5F3FC]">features</span>
               </h2>
               <p className="mt-4 text-white/55">
                 The product surface that makes the workflow clear for every role.
