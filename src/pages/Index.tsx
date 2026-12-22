@@ -13,16 +13,16 @@ import { Footer } from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen overflow-x-hidden">
+    <div className="overflow-x-clip">
       <Header />
       <main>
         <Hero />
         <TrustedBy />
-        <Stats />
         <WhyFixend />
-        <Process />
-        <Services />
+        <Stats />
         <Projects />
+        <Services />
+        <Process />
         <Testimonials />
         <FAQ />
         <Contact />

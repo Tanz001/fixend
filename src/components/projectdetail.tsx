@@ -1,270 +1,183 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { getLenis } from "@/lib/scroll";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
-import {
-  getProjectBySlug,
-  getProjectCover,
-  isProjectVideo,
-  projects,
-  type ProjectImage,
-} from "./projectsdata";
-import { cn } from "@/lib/utils";
+import { Reveal, RevealLines } from "./Reveal";
+import { getProjectBySlug, getProjectCover, isProjectVideo, projects, type Project } from "./projectsdata";
 
 export function ProjectDetail() {
   const { slug } = useParams();
   const project = slug ? getProjectBySlug(slug) : undefined;
-  const [mainMedia, setMainMedia] = useState<ProjectImage | undefined>(undefined);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-    setMainMedia(project?.images?.[0]);
-  }, [project]);
-
-  const related = useMemo(() => {
-    if (!project) return [];
-    return projects.filter((p) => p.slug !== project.slug).slice(0, 3);
-  }, [project]);
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
+  }, [slug]);
 
   if (!project) {
     return (
-      <div className="min-h-svh bg-white text-[#111827]">
+      <>
         <Header />
-        <div className="mx-auto max-w-3xl px-4 pb-24 pt-28 text-center">
-          <h1 className="text-2xl font-bold">Project not found</h1>
-          <p className="mt-3 text-[#111827]/55">
-            The case study you&apos;re looking for doesn&apos;t exist.
-          </p>
-          <Link
-            to="/#projects"
-            className="btn-primary-fixend mt-8 inline-flex h-11 items-center px-5 text-sm"
-          >
+        <main className="flex min-h-[80svh] flex-col items-center justify-center bg-field px-5 text-center text-white">
+          <h1 className="title-lg">Project not found</h1>
+          <p className="mt-4 text-lg">The case study you&apos;re looking for doesn&apos;t exist.</p>
+          <Link to="/#projects" className="btn btn-coral mt-8">
             Back to projects
           </Link>
-        </div>
+        </main>
         <Footer />
-      </div>
+      </>
     );
   }
 
-  const active = mainMedia ?? project.images[0];
+  return <CaseStudy key={project.slug} project={project} />;
+}
+
+function CaseStudy({ project }: { project: Project }) {
+  const [active, setActive] = useState(0);
+  const media = project.images[active];
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
+  const textOn = (p: Project) => (p.theme.text === "white" ? "text-white" : "text-ink");
 
   return (
-    <div className="min-h-svh bg-white text-[#111827]">
-      <Header />
-
-      <main className="pt-[72px]">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-          <Link
-            to="/#projects"
-            className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#111827]/50 transition-colors hover:text-[#0891B2]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            All projects
-          </Link>
-
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#0891B2]">
-            {project.category}
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-            {project.title}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#111827]/55">
-            {project.tagline}
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            {project.platforms.map((platform) => (
-              <span
-                key={platform}
-                className="rounded-full border border-[#111827]/10 bg-[#FAFAFA] px-3 py-1.5 text-xs font-medium text-[#111827]/70"
-              >
-                {platform}
-              </span>
-            ))}
-            {project.liveUrl && (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0891B2] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0E7490]"
-              >
-                Visit live site
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            )}
-          </div>
-
-          {/* Gallery */}
-          <div className="mt-10 overflow-hidden rounded-2xl border border-[#111827]/08 bg-[#FAFAFA]">
-            <div className="aspect-[16/10] w-full">
-              {active && isProjectVideo(active.src) ? (
-                <video
-                  key={active.src}
-                  src={active.src}
-                  controls
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="h-full w-full object-contain"
-                />
-              ) : active ? (
-                <img
-                  src={active.src}
-                  alt={active.label ?? `${project.title} screenshot`}
-                  className="h-full w-full object-contain object-top"
-                />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-[#111827]/40">
-                  Screenshots coming soon
-                </div>
-              )}
-            </div>
-            {active?.label && (
-              <div className="border-t border-[#111827]/06 px-5 py-3">
-                <p className="text-sm font-medium text-[#0E7490]">{active.label}</p>
+    <div className="overflow-x-clip">
+      <Header tone={project.theme.text} />
+      <main>
+        <section style={{ backgroundColor: project.theme.bg }} className={textOn(project)}>
+          <div className="wrap pb-40 pt-32 md:pb-72 md:pt-40">
+            <Link to="/#projects" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold hover:underline">
+              <ArrowLeft className="h-5 w-5" />
+              All projects
+            </Link>
+            <RevealLines as="h1" className="title-xl mt-6 max-w-[14ch]" lines={[project.title]} />
+            <div className="mt-8 grid items-end gap-8 md:grid-cols-[1.4fr_1fr]">
+              <p className="max-w-[36ch] text-xl leading-snug md:text-2xl">{project.tagline}</p>
+              <div className="flex flex-wrap items-center gap-3 md:justify-end">
+                {project.liveUrl && (
+                  <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-coral">
+                    Visit live site
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
               </div>
-            )}
+            </div>
           </div>
+        </section>
+
+        <section aria-label="Screens" className="wrap relative -mt-28 md:-mt-60">
+          <motion.div
+            initial={{ opacity: 0, y: 80 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden rounded-[1.25rem] bg-ink shadow-[0_40px_80px_-40px_hsl(var(--ink)/0.7)] ring-1 ring-border md:rounded-[1.75rem]"
+          >
+            <motion.div
+              key={media.src}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              {isProjectVideo(media.src) ? (
+                <video src={media.src} controls autoPlay loop muted playsInline className="mx-auto max-h-[85svh] w-full object-contain" />
+              ) : (
+                <img src={media.src} alt={`${project.title}: ${media.label ?? "screen"}`} className="block w-full" />
+              )}
+            </motion.div>
+          </motion.div>
 
           {project.images.length > 1 && (
-            <div className="mt-4 flex gap-3 overflow-x-auto pb-1">
-              {project.images.map((media, i) => {
-                const selected = media.src === active.src;
-                return (
-                  <button
-                    key={`${project.slug}-thumb-${i}`}
-                    type="button"
-                    onClick={() => setMainMedia(media)}
-                    className={cn(
-                      "h-20 w-32 shrink-0 overflow-hidden rounded-xl border-2 transition-all",
-                      selected
-                        ? "border-[#0891B2]"
-                        : "border-transparent opacity-70 hover:opacity-100"
-                    )}
-                    aria-label={media.label ?? `View screenshot ${i + 1}`}
-                  >
-                    {isProjectVideo(media.src) ? (
-                      <video src={media.src} muted className="h-full w-full object-cover" />
-                    ) : (
-                      <img src={media.src} alt="" className="h-full w-full object-cover" />
-                    )}
-                  </button>
-                );
-              })}
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              {project.images.map((m, i) => (
+                <button
+                  key={m.src}
+                  type="button"
+                  onClick={() => setActive(i)}
+                  aria-pressed={i === active}
+                  className={cn(
+                    "min-h-11 rounded-full border px-5 text-base font-semibold transition-colors",
+                    i === active
+                      ? "border-foreground bg-foreground text-background"
+                      : "hover:border-foreground"
+                  )}
+                >
+                  {m.label ?? `Screen ${i + 1}`}
+                </button>
+              ))}
             </div>
           )}
+        </section>
 
-          {/* Overview */}
-          <section className="mt-14 border-t border-[#111827]/08 pt-12">
-            <h2 className="text-2xl font-bold tracking-tight">Overview</h2>
-            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#111827]/60 sm:text-lg">
+        <section className="wrap band">
+          <Reveal>
+            <p className="max-w-[32ch] font-display text-[clamp(1.6rem,3.3vw,3rem)] font-medium leading-[1.15] tracking-[-0.025em] sm:max-w-none">
               {project.summary}
             </p>
+          </Reveal>
+          <div className="mt-16 grid gap-12 md:mt-24 md:grid-cols-2 md:gap-16">
+            {[
+              { title: "The problem", text: project.problem },
+              { title: "The solution", text: project.solution },
+            ].map((b, i) => (
+              <Reveal key={b.title} delay={i * 0.1}>
+                <h2 className="title-md">{b.title}</h2>
+                <p className="lede mt-5">{b.text}</p>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
-            <div className="mt-10 grid gap-8 md:grid-cols-2">
-              <div>
-                <h3 className="text-lg font-semibold tracking-tight text-[#111827]">
-                  The problem
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#111827]/60">
-                  {project.problem}
-                </p>
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold tracking-tight text-[#111827]">
-                  The solution
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#111827]/60">
-                  {project.solution}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Features — bullets */}
-          <section className="mt-14 border-t border-[#111827]/08 pt-12">
-            <h2 className="text-2xl font-bold tracking-tight">Key features</h2>
-            <ul className="mt-6 space-y-4">
-              {project.features.map((feature) => (
-                <li key={feature.title} className="flex gap-3">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0891B2]" />
-                  <div>
-                    <p className="font-semibold tracking-tight text-[#111827]">
-                      {feature.title}
-                    </p>
-                    <p className="mt-1 text-[15px] leading-relaxed text-[#111827]/55">
-                      {feature.description}
-                    </p>
-                  </div>
-                </li>
+        <section className="band bg-mist">
+          <div className="wrap">
+            <RevealLines className="title-lg" lines={["Key features"]} />
+            <dl className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {project.features.map((f, i) => (
+                <Reveal key={f.title} delay={(i % 3) * 0.07}>
+                  <dt className="font-display text-xl font-semibold tracking-[-0.015em] md:text-2xl">{f.title}</dt>
+                  <dd className="mt-2 text-lg leading-relaxed text-muted-foreground">{f.description}</dd>
+                </Reveal>
               ))}
-            </ul>
-          </section>
-
-          {/* Tech */}
-          <section className="mt-14 border-t border-[#111827]/08 pt-12">
-            <h2 className="text-2xl font-bold tracking-tight">Tech stack</h2>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.tech.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-[#111827]/10 bg-[#FAFAFA] px-4 py-2 text-sm font-medium text-[#111827]/75"
-                >
-                  {tech}
-                </span>
+            </dl>
+            <div className="mt-16 grid gap-10 border-t border-foreground/20 pt-10 md:grid-cols-2">
+              {[
+                { title: "Built with", items: project.tech },
+                { title: "Runs on", items: project.platforms },
+              ].map((g) => (
+                <div key={g.title}>
+                  <h3 className="text-xl font-semibold">{g.title}</h3>
+                  <p className="mt-2 text-lg text-muted-foreground">{g.items.join(", ")}</p>
+                </div>
               ))}
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Related */}
-          <section className="mt-14 border-t border-[#111827]/08 pt-12 pb-8">
-            <div className="mb-8 flex items-end justify-between gap-4">
-              <h2 className="text-2xl font-bold tracking-tight">More work</h2>
-              <Link
-                to="/#projects"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-[#0E7490] hover:text-[#0891B2]"
-              >
-                View all
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
+        <Link
+          to={`/projects/${next.slug}`}
+          style={{ backgroundColor: next.theme.bg }}
+          className={cn("group block overflow-hidden", textOn(next))}
+        >
+          <div className="wrap grid items-center gap-10 py-16 md:grid-cols-2 md:py-24">
+            <div>
+              <p className="text-xl font-semibold">Next project</p>
+              <p className="title-lg mt-3">{next.title}</p>
+              <span className="mt-8 flex h-16 w-16 items-center justify-center rounded-full bg-coral text-ink transition-transform duration-500 group-hover:rotate-45">
+                <ArrowUpRight className="h-7 w-7" />
+              </span>
             </div>
-            <div className="grid gap-5 sm:grid-cols-3">
-              {related.map((item) => {
-                const cover = getProjectCover(item.images);
-                return (
-                  <Link
-                    key={item.slug}
-                    to={`/projects/${item.slug}`}
-                    className="group overflow-hidden rounded-2xl border border-[#111827]/08 bg-white transition-shadow hover:shadow-md"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden bg-[#FAFAFA]">
-                      {cover && (
-                        <img
-                          src={cover.src}
-                          alt={item.title}
-                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0891B2]">
-                        {item.category}
-                      </p>
-                      <h3 className="mt-1 text-base font-semibold tracking-tight">
-                        {item.title}
-                      </h3>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        </div>
+            <img
+              src={getProjectCover(next.images).src}
+              alt=""
+              loading="lazy"
+              className="w-full rounded-[1.25rem] transition-transform duration-700 ease-out group-hover:-translate-y-2"
+            />
+          </div>
+        </Link>
       </main>
-
       <Footer />
     </div>
   );

@@ -1,172 +1,178 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "./ThemeToggle";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getLenis, scrollToTarget, useSectionNav } from "@/lib/scroll";
+import { Mark } from "./Mark";
+import { ThemeToggle } from "./ThemeToggle";
 
-export function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+const navItems = [
+  { label: "Projects", href: "#projects" },
+  { label: "Services", href: "#services" },
+  { label: "Process", href: "#process" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Contact", href: "#contact" },
+];
+
+/** `tone` is the text colour while the header sits on the page's opening colour field. */
+export function Header({ tone = "white" }: { tone?: "white" | "ink" }) {
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
+  const [hidden, setHidden] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const goTo = useSectionNav();
+  const { scrollY } = useScroll();
 
-  const navItems = [
-    { label: "Home", href: "#home" },
-    { label: "Services", href: "#services" },
-    { label: "Projects", href: "#projects" },
-    { label: "FAQ", href: "#faq" },
-    { label: "Contact", href: "#contact" },
-  ];
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const scrollToHash = (href: string) => {
-    const element = document.querySelector(href) as HTMLElement | null;
-    const lenis = (
-      window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }
-    ).__lenis;
-    if (element && lenis) {
-      lenis.scrollTo(element, { offset: -72 });
-    } else {
-      element?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  const handleNavClick = (href: string) => {
-    setIsMenuOpen(false);
-    if (location.pathname !== "/") {
-      navigate(`/${href}`);
-      return;
-    }
-    scrollToHash(href);
-  };
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(y > 40);
+    if (Math.abs(y - prev) > 4) setHidden(y > prev && y > 400);
+  });
 
   useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return;
-    const id = location.hash;
-    const t = window.setTimeout(() => scrollToHash(id), 80);
+    const t = window.setTimeout(() => scrollToTarget(location.hash), 80);
     return () => window.clearTimeout(t);
   }, [location.pathname, location.hash]);
 
-  const onHero = false; // light hero — keep dark nav text
+  useEffect(() => {
+    if (!open) return;
+    getLenis()?.stop();
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onDesktop = () => desktop.matches && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      getLenis()?.start();
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onDesktop);
+    };
+  }, [open]);
+
+  const go = (href: string) => {
+    setOpen(false);
+    // Let the menu release the scroll lock first
+    window.setTimeout(() => goTo(href), open ? 60 : 0);
+  };
+
+  const solid = scrolled && !open;
 
   return (
-    <header
-      className={cn(
-        "fixed top-0 z-50 w-full transition-all duration-300",
-        scrolled || isMenuOpen
-          ? "border-b border-border bg-background/95 shadow-[0_8px_30px_-18px_rgba(17,24,39,0.25)] backdrop-blur-xl dark:shadow-[0_8px_30px_-18px_rgba(0,0,0,0.55)]"
-          : "border-b border-transparent bg-transparent"
-      )}
-    >
-      <nav className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <button
-          type="button"
-          onClick={() => handleNavClick("#home")}
-          className="flex flex-shrink-0 items-center gap-2.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Fixend home"
+    <>
+      <header
+        onFocusCapture={() => setHidden(false)}
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-transform duration-500 ease-out sm:px-5",
+          hidden && !open && "-translate-y-36"
+        )}
+      >
+        <nav
+          aria-label="Main"
+          className={cn(
+            "mx-auto flex h-16 max-w-[1312px] items-center justify-between rounded-full pl-5 pr-2 transition-colors duration-300 sm:pl-7",
+            solid
+              ? "bg-background text-foreground shadow-[0_10px_40px_-16px_hsl(var(--ink)/0.45)] dark:bg-card"
+              : open || tone === "white"
+                ? "text-white"
+                : "text-ink"
+          )}
         >
-          <span className="flex h-9 w-9 shrink-0 overflow-hidden rounded-lg shadow-[0_1px_2px_rgba(17,24,39,0.08)] sm:h-10 sm:w-10 sm:rounded-[10px]">
-            <img
-              src="/logo.png"
-              alt=""
-              width={40}
-              height={40}
-              decoding="async"
-              loading="eager"
-              className="h-full w-full object-cover"
-            />
-          </span>
-          <span
-            className={cn(
-              "text-[1.15rem] font-semibold tracking-tight sm:text-[1.25rem]",
-              onHero ? "text-white" : "text-foreground"
-            )}
-          >
-            Fixend
-          </span>
-        </button>
-
-        <div className="hidden items-center gap-7 lg:flex">
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => handleNavClick(item.href)}
-              className={cn(
-                "group relative text-[13px] font-medium tracking-wide transition-colors",
-                onHero
-                  ? "text-white/70 hover:text-white"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {item.label}
-              <span className="absolute -bottom-1 left-0 h-px w-0 bg-primary transition-all duration-300 group-hover:w-full" />
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={() => handleNavClick("#contact")}
-            className={cn(
-              "hidden text-[13px] font-medium transition-colors md:inline-flex",
-              onHero ? "text-white/70 hover:text-[#67E8F9]" : "text-muted-foreground hover:text-primary"
-            )}
+            onClick={() => go("#home")}
+            aria-label="Fixend home"
+            className="flex min-h-11 items-center gap-2.5 rounded-full"
           >
-            Book a call
+            <Mark className="h-7 w-auto" />
+            <span className="font-display text-[1.6rem] font-medium leading-none tracking-[-0.04em]">
+              fixend
+            </span>
           </button>
-          <Button
-            size="sm"
-            onClick={() => handleNavClick("#contact")}
-            className="hidden btn-primary-fixend h-10 px-4 text-[13px] sm:inline-flex"
-          >
-            Start a Project
-            <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
-          </Button>
-          <ThemeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="h-10 w-10 lg:hidden"
-            aria-expanded={isMenuOpen}
-            aria-label="Toggle menu"
-          >
-            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
-        </div>
-      </nav>
 
-      {isMenuOpen && (
-        <div className="border-t border-border bg-background lg:hidden">
-          <div className="space-y-1 px-4 py-4">
+          <div className="hidden items-center gap-8 lg:flex">
             {navItems.map((item) => (
               <button
                 key={item.label}
                 type="button"
-                onClick={() => handleNavClick(item.href)}
-                className="block w-full rounded-xl px-4 py-3 text-left text-base font-medium text-foreground hover:bg-secondary"
+                onClick={() => go(item.href)}
+                className="link-line py-1.5 text-base font-medium"
               >
                 {item.label}
               </button>
             ))}
-            <Button
-              onClick={() => handleNavClick("#contact")}
-              className="btn-primary-fixend mt-2 w-full"
-            >
-              Start a Project
-            </Button>
           </div>
-        </div>
-      )}
-    </header>
+
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => go("#contact")}
+              className="btn btn-coral hidden sm:inline-flex"
+            >
+              Start a project
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="flex h-12 w-12 items-center justify-center rounded-full lg:hidden"
+            >
+              {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id="mobile-menu"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.55, ease: [0.65, 0, 0.2, 1] }}
+            className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-ink px-6 pb-8 pt-28 text-white lg:hidden"
+          >
+            <div>
+              {navItems.map((item, i) => (
+                <motion.button
+                  key={item.label}
+                  type="button"
+                  onClick={() => go(item.href)}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.18 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                  className="block w-full py-2 text-left font-display text-5xl font-semibold tracking-[-0.03em]"
+                >
+                  {item.label}
+                </motion.button>
+              ))}
+            </div>
+            <div className="mt-10 space-y-5">
+              <button type="button" onClick={() => go("#contact")} className="btn btn-coral w-full">
+                Start a project
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+              <a href="mailto:hello@fixend.dev" className="block py-2 text-center text-lg">
+                hello@fixend.dev
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

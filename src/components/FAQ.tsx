@@ -1,17 +1,17 @@
 import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { SectionHeading } from "./SectionHeading";
+import { scrollToTarget } from "@/lib/scroll";
+import { Reveal, RevealLines } from "./Reveal";
 
 const faqs = [
   {
     q: "What kind of projects does Fixend take on?",
-    a: "We build mobile apps, modern websites, UI/UX for digital products, and practical AI features. If you need something shipped — not just designed — we're a strong fit.",
+    a: "We build mobile apps, modern websites, UI/UX for digital products, and practical AI features. If you need something shipped, not just designed, we're a strong fit.",
   },
   {
     q: "How long does a typical project take?",
@@ -27,63 +27,48 @@ const faqs = [
   },
   {
     q: "Can you improve an existing product?",
-    a: "Absolutely. We redesign, rebuild, or extend existing apps and websites — fixing UX, performance, and feature gaps that hold growth back.",
+    a: "Absolutely. We redesign, rebuild, or extend existing apps and websites, fixing UX, performance, and feature gaps that hold growth back.",
   },
   {
     q: "How do we get started?",
-    a: "Send a message through the contact form or book a call. Tell us your goals and timeline — we'll reply with next steps, usually within one business day.",
+    a: "Send a message through the contact form or book a call. Tell us your goals and timeline, and we'll reply with next steps, usually within one business day.",
   },
 ];
 
 export function FAQ() {
   return (
-    <section id="faq" className="surface-light py-24 dark:bg-background md:py-28">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <div>
-              <SectionHeading
-                eyebrow="FAQ"
-                title={
-                  <>
-                    Questions,{" "}
-                    <span className="font-semibold text-primary">answered</span>
-                  </>
-                }
-                description="Everything you need to know before we start. Still curious? Reach out and ask us anything."
-                className="mb-8"
-              />
-              <Button
-                onClick={() =>
-                  document
-                    .querySelector("#contact")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                }
-                className="btn-primary-fixend"
-              >
-                Start a project
-                <ArrowUpRight className="ml-1 h-4 w-4" />
-              </Button>
-            </div>
-
-            <Accordion type="single" collapsible className="space-y-3">
-              {faqs.map((item, index) => (
-                <AccordionItem
-                  key={item.q}
-                  value={`faq-${index}`}
-                  className="premium-card px-5 dark:border-border dark:bg-card data-[state=open]:border-primary/30"
-                >
-                  <AccordionTrigger className="py-5 text-left text-base font-semibold hover:no-underline">
-                    {item.q}
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-5 leading-relaxed text-muted-foreground">
-                    {item.a}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
+    <section id="faq" className="band">
+      <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <RevealLines className="title-lg" lines={["Questions,", "answered"]} />
+          <Reveal delay={0.15}>
+            <p className="lede mt-6 max-w-[38ch]">
+              Everything you need to know before we start. Still curious? Reach out and ask us
+              anything.
+            </p>
+            <button
+              type="button"
+              onClick={() => scrollToTarget("#contact")}
+              className="btn btn-ink mt-8"
+            >
+              Start a project
+              <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </Reveal>
         </div>
+
+        <Accordion type="single" collapsible defaultValue="faq-0" className="border-t">
+          {faqs.map((item, i) => (
+            <AccordionItem key={item.q} value={`faq-${i}`}>
+              <AccordionTrigger className="gap-6 py-6 text-left font-display text-xl font-semibold leading-snug tracking-[-0.015em] transition-colors hover:text-primary hover:no-underline md:py-7 md:text-2xl [&>svg]:h-6 [&>svg]:w-6 [&>svg]:text-primary">
+                {item.q}
+              </AccordionTrigger>
+              <AccordionContent className="max-w-[62ch] pb-8 text-lg leading-relaxed text-muted-foreground">
+                {item.a}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
       </div>
     </section>
   );

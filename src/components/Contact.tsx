@@ -1,218 +1,146 @@
 import { useForm, ValidationError } from "@formspree/react";
 import { useEffect, useRef } from "react";
 import toast, { Toaster } from "react-hot-toast";
-import { CheckCircle, ArrowRight, Linkedin, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import sikander from "../assets/sikander.jpeg";
+import { ArrowUpRight, Linkedin } from "lucide-react";
+import sikander from "../assets/sikander.webp";
+import { Reveal, RevealLines } from "./Reveal";
+
+const serviceOptions = [
+  ["app-development", "App development"],
+  ["web-development", "Web development"],
+  ["ui-ux", "UI/UX design"],
+  ["ai", "AI and machine learning"],
+  ["consultation", "General consultation"],
+];
+
+const budgetOptions = [
+  ["under-2k", "Under $2,000"],
+  ["2k-5k", "$2,000 – $5,000"],
+  ["5k-10k", "$5,000 – $10,000"],
+  ["10k-plus", "$10,000+"],
+];
+
+function Chips({
+  legend,
+  name,
+  options,
+  required,
+}: {
+  legend: string;
+  name: string;
+  options: string[][];
+  required?: boolean;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-4 text-lg font-semibold">{legend}</legend>
+      <div className="flex flex-wrap gap-2.5">
+        {options.map(([value, label]) => (
+          <label key={value} className="relative">
+            <input type="radio" name={name} value={value} required={required} className="peer sr-only" />
+            <span className="chip">{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export function Contact() {
   const [state, handleSubmit] = useForm("mvgqgjnb");
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state.succeeded) {
-      toast.success(
-        <div className="flex items-center space-x-2">
-          <CheckCircle className="h-5 w-5 text-green-500" />
-          <span>Your message has been sent successfully!</span>
-        </div>,
-        {
-          style: {
-            borderRadius: "12px",
-            background: "#f0fdf4",
-            color: "#065f46",
-            padding: "12px 16px",
-            fontWeight: "500",
-          },
-          icon: null,
-        }
-      );
-      formRef.current?.reset();
-    }
+    if (!state.succeeded) return;
+    toast.success("Your message has been sent successfully!");
+    formRef.current?.reset();
   }, [state.succeeded]);
 
+  const error = "mt-2 text-base text-coral";
+
   return (
-    <section id="contact" className="surface-light py-24 dark:bg-background md:py-28">
-      <Toaster position="top-center" />
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16">
-          {/* Left — conversation + CEO only */}
-          <div>
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-px w-8 bg-primary" />
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
-                Start the conversation
-              </p>
-            </div>
-
-            <h2 className="mb-2 text-3xl font-bold tracking-tight text-foreground md:text-5xl md:leading-[1.15]">
-              Have a project idea in mind?
-            </h2>
-            <p className="mb-6 text-3xl font-semibold text-primary md:text-4xl">
-              Let&apos;s get started
+    <section id="contact" className="band bg-ink text-white">
+      <Toaster position="top-center" toastOptions={{ style: { fontSize: 16, padding: "14px 18px" } }} />
+      <div className="wrap grid gap-16 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
+        <div>
+          <RevealLines className="title-lg" lines={["Have a project", "idea in mind?", "Let’s get started"]} />
+          <Reveal delay={0.15}>
+            <p className="mt-7 max-w-[44ch] text-lg leading-relaxed text-white/80">
+              We&apos;ll start with a free strategy call to understand your goals. After discovery,
+              we&apos;ll send a clear proposal, timeline and next steps.
             </p>
+            <a
+              href="mailto:hello@fixend.dev"
+              className="link-line mt-7 inline-block py-1 font-display text-2xl font-semibold md:text-3xl"
+            >
+              hello@fixend.dev
+            </a>
 
-            <p className="mb-10 max-w-md text-base leading-relaxed text-muted-foreground">
-              We&apos;ll schedule a call to understand your goals. After discovery, we&apos;ll send
-              a clear proposal, timeline and next steps.
-            </p>
-
-            <div className="mb-10 flex items-center gap-4">
+            <div className="mt-12 flex items-center gap-5">
               <img
                 src={sikander}
                 alt="Sikander Qaiser"
-                className="h-28 w-28 rounded-[1.25rem] object-cover shadow-md ring-1 ring-[#CFFAFE] sm:h-32 sm:w-32"
+                loading="lazy"
+                className="h-36 w-28 rounded-2xl object-cover object-[50%_35%]"
               />
               <div>
-                <p className="text-lg font-semibold tracking-tight">Sikander Qaiser</p>
-                <p className="text-sm text-muted-foreground">Founder & CEO</p>
+                <p className="text-xl font-semibold">Sikander Qaiser</p>
+                <p className="text-base text-white/80">Founder and CEO</p>
                 <a
                   href="https://www.linkedin.com/in/hafiz-sikander-442525155/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                  className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-coral hover:underline"
                 >
-                  <Linkedin className="h-4 w-4" />
+                  <Linkedin className="h-5 w-5" />
                   Connect on LinkedIn
                 </a>
               </div>
             </div>
-
-            <ul className="space-y-3">
-              {["Free strategy call", "Clear proposal and timeline"].map((item) => (
-                <li key={item} className="flex items-center gap-3 text-sm md:text-base">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#CFFAFE] text-[#0E7490]">
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Right — inquiry form card */}
-          <div className="premium-card p-6 dark:border-border dark:bg-card sm:p-8">
-            <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label htmlFor="name" className="mb-2 block text-sm font-semibold">
-                  Full name
-                </label>
-                <Input
-                  id="name"
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="Jane Cooper"
-                  className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
-                />
-                <ValidationError prefix="Name" field="name" errors={state.errors} />
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2">
-                <div>
-                  <label htmlFor="company" className="mb-2 block text-sm font-semibold">
-                    Company name
-                  </label>
-                  <Input
-                    id="company"
-                    type="text"
-                    name="company"
-                    placeholder="Your company"
-                    className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="mb-2 block text-sm font-semibold">
-                    Email *
-                  </label>
-                  <Input
-                    id="email"
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="jane@company.com"
-                    className="h-12 rounded-xl border-black/10 bg-[#FAFAFA]"
-                  />
-                  <ValidationError prefix="Email" field="email" errors={state.errors} />
-                </div>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2">
-                <div>
-                  <label htmlFor="service" className="mb-2 block text-sm font-semibold">
-                    Service required *
-                  </label>
-                  <select
-                    id="service"
-                    name="service"
-                    required
-                    className="flex h-12 w-full rounded-xl border border-black/10 bg-[#FAFAFA] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="">Select your service</option>
-                    <option value="app-development">App Development</option>
-                    <option value="web-development">Web Development</option>
-                    <option value="ui-ux">UI/UX Design</option>
-                    <option value="ai">AI & Machine Learning</option>
-                    <option value="consultation">General Consultation</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="budget" className="mb-2 block text-sm font-semibold">
-                    Project budget
-                  </label>
-                  <select
-                    id="budget"
-                    name="budget"
-                    className="flex h-12 w-full rounded-xl border border-black/10 bg-[#FAFAFA] px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <option value="">Select your range</option>
-                    <option value="under-2k">Under $2,000</option>
-                    <option value="2k-5k">$2,000 – $5,000</option>
-                    <option value="5k-10k">$5,000 – $10,000</option>
-                    <option value="10k-plus">$10,000+</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="message" className="mb-2 block text-sm font-semibold">
-                  Project details *
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  placeholder="Tell us about your goals, timeline, and anything we should know..."
-                  className="resize-none rounded-xl border-black/10 bg-[#FAFAFA]"
-                />
-                <ValidationError prefix="Message" field="message" errors={state.errors} />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                disabled={state.submitting}
-                className="btn-primary-fixend h-12 w-full"
-              >
-                {state.submitting ? "Sending..." : "Send inquiry"}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-
-              <p className="text-center text-sm text-muted-foreground">
-                Prefer email?{" "}
-                <a
-                  href="mailto:hello@fixend.dev"
-                  className="font-medium text-primary hover:underline"
-                >
-                  hello@fixend.dev
-                </a>
-              </p>
-            </form>
-          </div>
+          </Reveal>
         </div>
+
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-10">
+          <Chips legend="What do you need?" name="service" options={serviceOptions} required />
+          <Chips legend="Project budget (optional)" name="budget" options={budgetOptions} />
+
+          <div className="grid gap-8 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className="font-semibold">Full name</label>
+              <input id="name" name="name" type="text" required autoComplete="name" placeholder="Jane Cooper" className="field-line" />
+              <ValidationError prefix="Name" field="name" errors={state.errors} className={error} />
+            </div>
+            <div>
+              <label htmlFor="email" className="font-semibold">Email</label>
+              <input id="email" name="email" type="email" required autoComplete="email" placeholder="jane@company.com" className="field-line" />
+              <ValidationError prefix="Email" field="email" errors={state.errors} className={error} />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="company" className="font-semibold">Company name (optional)</label>
+            <input id="company" name="company" type="text" autoComplete="organization" placeholder="Your company" className="field-line" />
+          </div>
+          <div>
+            <label htmlFor="message" className="font-semibold">Project details</label>
+            <textarea
+              id="message"
+              name="message"
+              required
+              rows={4}
+              placeholder="Your goals, timeline, and anything we should know"
+              className="field-line resize-none"
+            />
+            <ValidationError prefix="Message" field="message" errors={state.errors} className={error} />
+          </div>
+
+          <div>
+            <button type="submit" disabled={state.submitting} className="btn btn-coral min-h-14 w-full px-9 text-lg disabled:opacity-60 sm:w-auto">
+              {state.submitting ? "Sending…" : "Send inquiry"}
+              <ArrowUpRight className="h-5 w-5" />
+            </button>
+            <ValidationError errors={state.errors} className={error} />
+          </div>
+        </form>
       </div>
     </section>
   );

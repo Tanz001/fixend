@@ -18,7 +18,15 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['"Funnel Sans"', 'system-ui', 'sans-serif'],
+				display: ['"Funnel Display"', 'system-ui', 'sans-serif']
+			},
 			colors: {
+				ink: 'hsl(var(--ink))',
+				field: 'hsl(var(--field))',
+				mist: 'hsl(var(--mist))',
+				coral: 'hsl(var(--coral))',
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',

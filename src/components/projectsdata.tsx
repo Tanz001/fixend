@@ -1,15 +1,15 @@
-import mechanic1 from "../assets/projects/mechanic1.jpeg";
-import mechanic2 from "../assets/projects/mechanic2.jpeg";
-import saloon1 from "../assets/projects/saloon1.jpeg";
+import mechanic1 from "../assets/projects/mechanic1.webp";
+import mechanic2 from "../assets/projects/mechanic2.webp";
+import saloon1 from "../assets/projects/saloon1.webp";
 import salon from "../assets/projects/salon.mp4";
-import wellness from "../assets/projects/wellness.jpeg";
-import wellness2 from "../assets/projects/wellness2.png";
-import wellnessApp from "../assets/projects/wellness_app.png";
-import eliva from "../assets/projects/eliva.png";
-import subterraneus from "../assets/projects/subterraneus.png";
-import subApp from "../assets/projects/sub_app.png";
-import leanbloom from "../assets/projects/leanbloom.png";
-import speech from "../assets/projects/speech.jpeg";
+import wellness from "../assets/projects/wellness.webp";
+import wellness2 from "../assets/projects/wellness2.webp";
+import wellnessApp from "../assets/projects/wellness_app.webp";
+import eliva from "../assets/projects/eliva.webp";
+import subterraneus from "../assets/projects/subterraneus.webp";
+import subApp from "../assets/projects/sub_app.webp";
+import leanbloom from "../assets/projects/leanbloom.webp";
+import speech from "../assets/projects/speech.webp";
 
 export type ProjectFeature = {
   title: string;
@@ -40,6 +40,8 @@ export type Project = {
   highlights: ProjectHighlight[];
   images: ProjectImage[];
   liveUrl?: string;
+  /** Colour field taken from the product's own branding, and the text colour that reads on it */
+  theme: { bg: string; text: "white" | "ink" };
 };
 
 export function isProjectVideo(src: string) {
@@ -53,6 +55,7 @@ export function getProjectCover(images: ProjectImage[]) {
 export const projects: Project[] = [
   {
     slug: "eliva",
+    theme: { bg: "#5A3A85", text: "white" },
     title: "Eliva",
     tagline: "A full healthcare platform for patients, doctors, and admins.",
     category: "Healthcare · Web Platform",
@@ -124,14 +127,15 @@ export const projects: Project[] = [
     liveUrl: "https://elivahealt.it",
     images: [
       { src: eliva, label: "Overview" },
-      { src: "/patient.png", label: "Patient dashboard" },
-      { src: "/doctor.png", label: "Doctor dashboard" },
-      { src: "/admin.png", label: "Admin dashboard" },
+      { src: "/patient.webp", label: "Patient dashboard" },
+      { src: "/doctor.webp", label: "Doctor dashboard" },
+      { src: "/admin.webp", label: "Admin dashboard" },
     ],
   },
 
   {
     slug: "subterraneus",
+    theme: { bg: "#D6DB2E", text: "ink" },
     title: "Subterraneus",
     tagline: "Field-service operations for web, Android, and iOS.",
     category: "Field Service · Web + Mobile",
@@ -208,6 +212,7 @@ export const projects: Project[] = [
 
   {
     slug: "leanbloom",
+    theme: { bg: "#1C5150", text: "white" },
     title: "LeanBloom",
     tagline: "A polished medicine e-commerce experience — landing to product catalog.",
     category: "Healthcare · E-commerce Web",
@@ -261,6 +266,7 @@ export const projects: Project[] = [
 
   {
     slug: "mz-therapeutic-consultants",
+    theme: { bg: "#4247C9", text: "white" },
     title: "MZ Therapeutic Consultants",
     tagline: "Therapy app for kids — book sessions, goals, rewards, and mini games.",
     category: "Healthcare · Therapy App",
@@ -324,6 +330,7 @@ export const projects: Project[] = [
 
   {
     slug: "car-mechanic-app",
+    theme: { bg: "#E3BC10", text: "ink" },
     title: "Car Mechanic Finder App",
     tagline: "Connect car owners with nearby mechanics — book, pay, and track.",
     category: "Mobility · Mobile App",
@@ -378,6 +385,7 @@ export const projects: Project[] = [
 
   {
     slug: "salon-app",
+    theme: { bg: "#2438C2", text: "white" },
     title: "Salon App",
     tagline: "Book barbers, browse styles, and pay — all in one mobile app.",
     category: "Lifestyle · Mobile App",
@@ -432,6 +440,7 @@ export const projects: Project[] = [
 
   {
     slug: "medical-app",
+    theme: { bg: "#14596F", text: "white" },
     title: "WellnessLink App",
     tagline: "Find doctors, book care, and consult by chat or video.",
     category: "Healthcare · Mobile App",
