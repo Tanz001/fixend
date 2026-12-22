@@ -90,7 +90,7 @@ const phone: Shape = {
 /** Four-pointed spark, thick in the middle and sharp at the tips. */
 function spark(cx: number, cy: number, size: number, coral: 0 | 1): Dot[] {
   const body = (x: number, y: number) =>
-    Math.sqrt(Math.abs(x - cx) / size) + Math.sqrt(Math.abs(y - cy) / size);
+    Math.pow(Math.abs(x - cx) / size, 0.6) + Math.pow(Math.abs(y - cy) / size, 0.6);
   const flat = fill(cx - size, cy - size, cx + size, cy + size, 0, coral, (x, y) => body(x, y) <= 1.02);
   return flat.flatMap(([x, y, , c]): Dot[] => {
     const z = 0.55 * size * Math.max(0, 1 - body(x, y));
@@ -136,6 +136,75 @@ const targets = shapes.map(({ dots }, s) => {
   return order.map((i) => dots[i % dots.length]);
 });
 
+const VERTEX = `
+attribute vec4 dot; // x and y in pixels, diameter in pixels, opacity
+attribute float coral;
+uniform vec2 size;
+uniform float ratio;
+varying vec2 look;
+void main() {
+  gl_Position = vec4(dot.x / size.x * 2.0 - 1.0, 1.0 - dot.y / size.y * 2.0, 0.0, 1.0);
+  gl_PointSize = dot.z * ratio;
+  look = vec2(dot.w, coral);
+}`;
+const FRAGMENT = `
+precision mediump float;
+uniform vec3 accent;
+varying vec2 look;
+void main() {
+  float edge = 1.0 - smoothstep(0.4, 0.5, distance(gl_PointCoord, vec2(0.5)));
+  float a = edge * look.x;
+  gl_FragColor = vec4(mix(vec3(1.0), accent, look.y) * a, a);
+}`;
+const STRIDE = 5;
+
+/** One draw call for every dot. Returns null where WebGL is unavailable. */
+function createRenderer(canvas: HTMLCanvasElement, accent: number[]) {
+  const gl = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: true });
+  const program = gl?.createProgram();
+  if (!gl || !program) return null;
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, VERTEX],
+    [gl.FRAGMENT_SHADER, FRAGMENT],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const bytes = Float32Array.BYTES_PER_ELEMENT;
+  const dot = gl.getAttribLocation(program, "dot");
+  const coral = gl.getAttribLocation(program, "coral");
+  gl.enableVertexAttribArray(dot);
+  gl.enableVertexAttribArray(coral);
+  gl.vertexAttribPointer(dot, 4, gl.FLOAT, false, STRIDE * bytes, 0);
+  gl.vertexAttribPointer(coral, 1, gl.FLOAT, false, STRIDE * bytes, 4 * bytes);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniform3fv(gl.getUniformLocation(program, "accent"), accent);
+
+  return {
+    resize(width: number, height: number, ratio: number) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(gl.getUniformLocation(program, "size"), width, height);
+      gl.uniform1f(gl.getUniformLocation(program, "ratio"), ratio);
+    },
+    render(data: Float32Array) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+      gl.drawArrays(gl.POINTS, 0, data.length / STRIDE);
+    },
+  };
+}
+
 const MORPH_MS = 1500;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -150,10 +219,13 @@ export function HeroSculpture({ index, className }: { index: number; className?:
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!canvas) return;
+    // --coral in index.css, as red, green and blue
+    const renderer = createRenderer(canvas, [1, 0.42, 0.26]);
+    if (!renderer) return;
 
-    const coralColour = `hsl(${getComputedStyle(document.documentElement).getPropertyValue("--coral")})`;
+    const data = new Float32Array(COUNT * STRIDE);
+    const alphas = [0.4, 0.62, 0.85, 1];
     let width = 0;
     let height = 0;
     let frameId = 0;
@@ -187,12 +259,8 @@ export function HeroSculpture({ index, className }: { index: number; className?:
       const ry = tilt.y + sway + look.x * 0.5;
       const rx = tilt.x + (reduced ? 0 : Math.sin(time / 3100) * 0.05) - look.y * 0.3;
       const [sy, cy, sx, cx] = [Math.sin(ry), Math.cos(ry), Math.sin(rx), Math.cos(rx)];
-      const scale = Math.min(width / 2.9, height / 2.75);
+      const scale = Math.min(width / 2.55, height / 2.6);
       const reach = scale * 0.34;
-
-      ctx.clearRect(0, 0, width, height);
-      // Dots are batched by colour and depth, so a frame only needs a few fills
-      const batches = Array.from({ length: 8 }, () => new Path2D());
 
       for (let i = 0; i < COUNT; i++) {
         const p = now[i];
@@ -221,18 +289,11 @@ export function HeroSculpture({ index, className }: { index: number; className?:
           Y += (dy / dist) * push;
         }
 
-        const radius = GAP * scale * 0.31 * depth;
+        const radius = GAP * scale * 0.37 * depth;
         const shade = Math.min(3, Math.max(0, Math.floor((z2 + 0.9) * 2.2)));
-        const batch = batches[p[3] * 4 + shade];
-        batch.moveTo(X + radius, Y);
-        batch.arc(X, Y, radius, 0, Math.PI * 2);
+        data.set([X, Y, radius * 2.1, alphas[shade], p[3]], i * STRIDE);
       }
-
-      batches.forEach((path, b) => {
-        ctx.fillStyle = b < 4 ? "#fff" : coralColour;
-        ctx.globalAlpha = [0.4, 0.62, 0.85, 1][b % 4];
-        ctx.fill(path);
-      });
+      renderer.render(data);
     };
 
     const loop = (time: number) => {
@@ -257,9 +318,7 @@ export function HeroSculpture({ index, className }: { index: number; className?:
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      renderer.resize(width, height, ratio);
       play();
     });
     resize.observe(canvas);
